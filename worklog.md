@@ -1,0 +1,278 @@
+# Worklog
+
+---
+Task ID: 1
+Agent: Main agent (Z.ai)
+Task: Build a minimal, modern, corporate-grade portfolio website for a software engineer & entrepreneur (black & white theme, light mode default, all content in English, mock data)
+
+Work Log:
+- Loaded fullstack-dev skill and initialized environment via init script
+- Verified scaffold: Next.js 16 + Tailwind CSS 4 + shadcn/ui + framer-motion + next-themes already available
+- Created centralized mock data file `src/lib/portfolio-data.ts` (profile, socials, nav, marquee, stats, services, experience, ventures, projects, skills, testimonials, posts) so user can replace data in one place
+- Extended `globals.css` with: selection/scrollbar styling, .text-outline (stroke text), .bg-grid-fade (blueprint grid), marquee keyframes, 6 monochrome CSS patterns for project cards, reduced-motion support
+- Updated `layout.tsx`: metadata (name/role/OG), Geist Sans + Geist Mono fonts, ThemeProvider (defaultTheme=light, enableSystem=false)
+- Built components in `src/components/portfolio/`: scroll-progress (spring scroll bar), navbar (fixed, blur on scroll, mobile overlay menu with staggered links), hero (min-h-svh, staggered headline mask reveal, outlined middle line, cursor spotlight, availability badge, CTAs), marquee (infinite tech strip, pause on hover), about (bio + quick-facts grid + count-up stats + services rows), experience (border-t rows with highlights & stack chips), ventures (cards with status pulse badges + metrics), projects (CSS pattern headers with hover zoom + arrow reveal + outlined index), skills (grouped chip grid), testimonials (quote cards), writing (post rows), contact (giant outlined headline + mailto + copy-email with Copied state + socials), footer (mt-auto sticky bottom, back-to-top)
+- Assembled all sections in `src/app/page.tsx` (flex column, sticky footer), added public/favicon.svg
+- Debugged critical issue: Turbopack served stale CSS chunk from persistent `.next` cache (custom rules missing, outline/marquee/patterns not applying). Fixed by killing dev server, `rm -rf .next`, restart via `.zscripts/dev.sh` — all rules then compiled
+- Verified with agent-browser: page title, hero/about/experience/ventures/projects/contact screenshots (light + dark), computed styles (.text-outline stroke 1.6px + transparent fill), marquee animation running, copy-email Copied state, anchor navigation (scrollY 8243), mobile viewport 390px + mobile overlay menu, zero console/page errors, dev.log clean (GET / 200)
+
+Stage Summary:
+- Deliverable: complete single-page portfolio at `/` route, monochrome black/white, light default + dark toggle
+- All mock data centralized in `src/lib/portfolio-data.ts` for easy replacement
+- 11 sections: Hero, Marquee, About(+Stats+Services), Experience, Ventures, Work, Skills, Testimonials, Writing, Contact, Footer
+- Verified end-to-end in browser (desktop + mobile, light + dark); no runtime errors
+
+---
+Task ID: 2
+Agent: Main agent (Z.ai)
+Task: Full redesign — make portfolio far more unique & professional; official brand icons; bespoke logos for ventures/projects; per-project pages (/work/[slug]); professional blog with post pages (/blog/[slug])
+
+Work Log:
+- Installed simple-icons@16; verified slugs (AWS & LinkedIn removed upstream — drew bespoke monochrome SVG marks for both, plus mail & grpc)
+- New typography: Bricolage Grotesque (display) + Instrument Sans (body) + IBM Plex Mono (labels) via next/font
+- New "engineering ledger" design system in globals.css: ruler ticks, crosshair corners, film-grain noise, hatch pattern, type-swap hover (solid->outline), refined radii (6px), 7 monochrome patterns
+- New icons: components/icons/tech-icon.tsx (official brand SVGs, currentColor), components/icons/brand-marks.tsx (9 hand-drawn venture/project logo marks)
+- Rebuilt every homepage section with distinct presentations: hero typographic poster + spec plate (crosshairs); brand-icon marquee; about editorial spread (drop cap + sticky marginalia + stats spec grid + services accordion); experience LEDGER TABLE (column heads, brand-icon stack column, expandable rows, hover invert); ventures logo wall + dossier rows with metrics ledger & status stamps; work PROJECT INDEX rows with cursor-following spring preview card linking to /work/[slug]; skills official-marks icon board (hover invert cells); testimonials quote machine (auto-advance + dots + arrows + pause); writing journal (featured split spread + archive rows); contact transmission card (official social marks, live "online" tick); footer colophon with live Dhaka clock
+- Added SideRail (vertical wordmark + scroll progress hairline, xl-only), custom contrast-dial theme toggle
+- New routes: /work/[slug] (generateStaticParams + generateMetadata; dossier header, pattern plate + bespoke mark, meta plate, 4 chapters, metrics band, next-project link) and /blog/[slug] (structured block renderer: p/h2/quote/list, author plate, next post)
+- Data: rewrote portfolio-data.ts (extended projects with overview/challenge/approach/outcome/metrics; heroPlate; icons in stacks), created blog-posts.ts (4 full essays)
+- Fixed: h2 spacing bug in blog renderer (first:mt-0 misfire); copy-email clipboard fallback (execCommand) for restricted environments
+- Cleared stale .next cache before verification; verified via agent-browser: all routes 200, desktop light+dark screenshots per section, cursor-follow preview positions correctly, services accordion opens, ledger rows expand, testimonial auto/manual rotation works, copy-email shows Copied with trusted click, mobile 390px hero/work/menu verified, zero console errors, lint clean
+
+Stage Summary:
+- Distinctive "engineering ledger" monochrome system — no more generic portfolio look
+- Official brand icons everywhere tech appears; 9 bespoke SVG logos for ventures/projects
+- 3 routes: / (10 sections), /work/[slug] x6, /blog/[slug] x4 — all statically generated
+- All mock content centralized: portfolio-data.ts + blog-posts.ts
+
+---
+Task ID: 3
+Agent: Main agent (Z.ai)
+Task: Revert to v2 "engineering ledger" version per user feedback (user preferred the previous version over the v3 experimental redesign)
+
+Work Log:
+- User feedback: previous (v2) version was better than the in-progress v3 redesign (Fraunces serif + signal orange + canvas field hero + custom cursor); requested rollback
+- Located full v2 state in git commit d301bea (verified: Bricolage Grotesque layout, zero "signal" tokens in globals.css, no cursor.tsx)
+- Restored entire src/ tree via `git checkout d301bea -- src/`; deleted v3-only files (cursor.tsx, field.tsx, live-clock.tsx, magnetic.tsx)
+- Killed dev server, cleared stale .next Turbopack cache (known stale-CSS issue), restarted via .zscripts/dev.sh
+- Verified with agent-browser: / light hero exact v2 (outline middle line, grid bg, side rail, contrast-dial toggle), /work/pulse (dossier header + pattern plate + bespoke mark), /blog/the-mvp-is-a-promise (journal header + article plate), dark mode toggle (html.dark confirmed + screenshot), mobile 390px viewport, zero console/page errors
+- bun run lint: clean; dev.log: all routes 200
+
+Stage Summary:
+- Portfolio fully reverted to the v2 "engineering ledger" monochrome system the user approved
+- v3 experiments (serif/orange/canvas/cursor) discarded from working tree; recoverable from this session's history if user ever wants selective re-adds
+- 3 routes verified end-to-end again after rollback: / , /work/[slug] x6, /blog/[slug] x4
+
+---
+Task ID: avatar-navbar
+Agent: main (Z.ai)
+Task: 将用户上传的 SVG（内嵌个人照片）放置到 navbar 左上角 "AC" logo 位置
+
+Work Log:
+- 解析 Mishu (2).svg：确认为 base64 JPEG 包装 SVG（非矢量），提取出 992x1058 人像照片
+- scripts/make_avatar.py：顶部锚定方形裁剪 + LANCZOS 缩放至 512x512 + JPEG q85 优化（30KB）→ public/mishu-avatar.jpg
+- navbar.tsx 三处修改：新增 next/image import；桌面 header 与移动端菜单的 {profile.initials} 方块均替换为 rounded-full 头像（size-9, object-cover, ring-1 ring-border，桌面保留 hover 旋转动效）
+- blog/[slug] 作者卡片的 AC 方块暂未动（用户箭头仅指 navbar）
+- 验证：tsc 无 src 错误；HTML 含 2 处 next/image 头像；截图确认桌面浅色、移动端、移动菜单均正常
+
+Stage Summary:
+- Navbar 品牌标识现为 Mishu 圆形照片头像；图片经 next/image 优化服务
+- 遗留：blog 作者卡片仍显示 "AC"；navbar 名字文字仍为 "Arman Chowdhury"，待用户确认是否统一改为 Mishu persona
+
+---
+Task ID: navbar-mobile-center
+Agent: main (Z.ai)
+Task: মোবাইল হেডারে [ছবি → ডার্ক/লাইট সুইচার → মেন্যু] ক্রমে মাঝখানে সাজানো + অ্যাভাটারের hover/click tilt ইফেক্ট অপসারণ
+
+Work Log:
+- navbar.tsx: মেইন হেডার কন্টেইনারে max-sm:justify-center max-sm:gap-4 যোগ; Link-এর max-sm:absolute সেন্টারিং বাদ (static in-flow হলে justify-center-এ ক্লাস্টার মাঝখানে আসে)
+- অ্যাভাটার Image থেকে transition-transform duration-500 group-hover:rotate-[8deg] বাদ — hover/click এ আর কাত হবে না
+- মোবাইল overlay হেডার: justify-center gap-4, সেখানেও [ছবি → সুইচার → ✕] মাঝখানে
+- যাচাই: tsc ক্লিন; 390px মোবাইল হোম + overlay স্ক্রিনশটে ট্রায়ো মাঝখানে সঠিক ক্রমে; 1440px ডেস্কটপ অপরিবর্তিত
+
+Stage Summary:
+- মোবাইল হেডার: [avatar ◐ ☰] মাঝখানে; overlay: [avatar ◐ ✕] মাঝখানে
+- ডেস্কটপ (≥sm): আগের মতো avatar+নাম বামে, নেভ মাঝে, toggle+Let's Talk ডানে
+- অ্যাভাটার tilt/rotate ইফেক্ট সম্পূর্ণ অপসারিত
+
+---
+Task ID: avatar-dark-border
+Agent: main (Z.ai)
+Task: ডার্ক মোডে অ্যাভাটার স্পষ্ট না হওয়া — বর্ডার যোগ
+
+Work Log:
+- সমস্যা নির্ণয়: dark থিমে --border = oklch(1 0 0 / 12%), ring-border প্রায় অদৃশ্য; ছবির ডার্ক অংশ পেজ ব্যাকগ্রাউন্ডে মিশে যাচ্ছিল
+- navbar.tsx (replace_all, ২ জায়গা): ring-1 ring-border → ring-1 ring-border dark:ring-foreground/40 (dark মোডে ৪০% সাদা রিং)
+- যাচাই: tsc ক্লিন; toggle ক্লিক করে dark মোডে মোবাইল হেডার + overlay + ডেস্কটপ স্ক্রিনশট — অ্যাভাটার এখন স্পষ্টভাবে আলাদা হয়ে ফোটে
+
+Stage Summary:
+- অ্যাভাটারে dark:ring-foreground/40 যোগ হয়েছে (header + overlay দুই ইনস্ট্যান্স); লাইট মোড অপরিবর্তিত
+
+---
+Task ID: contact-fix
+Agent: main (Z.ai)
+Task: Fix wrong contact/social data across the site (user provided real handles)
+
+Work Log:
+- Updated src/lib/portfolio-data.ts: profile.email -> hi@mishu.dev, added profile.officeEmail -> mishu@intactic.net
+- Rebuilt socials array: GitHub @abumdselim, LinkedIn in/selimabumd, X @mishu.exists, Email hi@mishu.dev, Office mishu@intactic.net
+- Updated "View all on GitHub" link in projects.tsx to github.com/abumdselim
+- Redesigned contact socials grid (contact.tsx): 5 stacked cells (icon+label on top, handle below), md:grid-cols-5, card widened max-w-2xl -> max-w-[720px], cell padding px-4 to fit "mishu@intactic.net" without truncation
+- Verified: npx tsc --noEmit clean; rendered HTML grep shows only new handles; screenshots desktop 1440 + mobile 390 (all handles fully visible)
+
+Stage Summary:
+- Contact section now shows: hi@mishu.dev (channel box + Email), GitHub @abumdselim, LinkedIn in/selimabumd, X @mishu.exists, Office mishu@intactic.net
+- Old placeholder data (armanchowdhury.dev / @arman-dev / @armanbuilds / in/armanchowdhury) fully removed from rendered pages
+- Note: display name "Arman Chowdhury" still used site-wide (navbar, footer, metadata) — pending user confirmation to rename to Mishu persona
+
+---
+Task ID: persona-hero-overhaul
+Agent: main (Z.ai)
+Task: Hero restyle + persona correction (Mishu / Abu Md Selim, Intactic, Chittagong)
+
+Work Log:
+- Hero: replaced handwritten SVG signature with typographic "Mishu" wordmark (font-display Bricolage, clamp(3rem,6.5vw,4.75rem), tracking-tight), motion MaskedLine animation (TS + framer-motion)
+- Hero alias lines: removed staircase indents, all 3 lines equal size/alignment (serif italic), closing line foreground/85
+- Moved "Hi, I am Abu Md Selim ... known as Mishu" sentence from hero into About section description (merged with existing lead)
+- Resume link: "Download résumé" -> "Download Resume", fancy mono arrow -> lucide ArrowDown
+- Persona rename sitewide: Arman Chowdhury -> Mishu (profile.name, initials MS, navbar, footer, side-rail, metadata, blog/work page titles, testimonials)
+- Company rename: NexaLabs -> Intactic (profile.currently, bio, experience, ventures slug/name/description, blog-posts, project overviews)
+- Brand mark: nexalabs "N" mark -> intactic I-beam mark in brand-marks.tsx
+- Location: Dhaka -> Chittagong (profile.location, heroPlate Base, experience, ventures hq, footer clock, metadata)
+- Focus -> futuristic: heroPlate row now "Trajectory — AI-native systems · Post-SaaS products"; profile.focus "Building AI-native systems — what comes after software"; About margin note "Trajectory"
+- favicon.svg AC -> MS; spec plate "Spec — MS/2026 v9.0"
+- Verified: tsc clean; screenshots light/dark desktop 1280 + mobile 390 (hero, about, ventures)
+
+Stage Summary:
+- Site now fully on Mishu / Abu Md Selim persona with Intactic company and Chittagong base
+- mishu-mark.svg no longer referenced by hero (file kept in public/ as backup)
+
+---
+Task ID: header-pill-move
+Agent: main (Z.ai)
+Task: Move avatar+name pill from hero to header; remove name from hero
+
+Work Log:
+- navbar.tsx: header brand redesigned as identity pill (rounded-full border capsule, avatar size-9 + "Mishu" name + "/ Engineering Ledger" mono), pill styling disabled below sm (mobile keeps plain centered avatar)
+- hero.tsx: removed identity pill and "Mishu" name from hero entirely; poetic alias lines ("or a wanderer...") now the h1, slightly larger (clamp(1.5rem,2.8vw,2.25rem)), animation delays tightened
+- Verified: tsc clean; screenshots light/dark desktop 1280 + mobile 390
+
+Stage Summary:
+- Header = [avatar+Mishu pill] on desktop, plain avatar on mobile; hero opens with poetic serif lines only, no name
+
+---
+Task ID: hero-bold-headline
+Agent: main (Z.ai)
+Task: Hero lines as bold main headline + mobile header pill
+
+Work Log:
+- hero.tsx: poetic lines promoted to main headline — font-display (Bricolage) font-semibold, clamp(2.4rem,5.2vw,4.25rem), tracking-tight; lines 1-2 solid foreground, closing line text-outline; MaskedLine motion animation retained
+- navbar.tsx: identity pill now visible on mobile too (avatar + "Mishu"), compact padding max-sm, "/ Engineering Ledger" stays lg-only
+- Verified: tsc clean; screenshots mobile 390 dark + desktop 1280 light
+
+Stage Summary:
+- Hero = bold display headline (3 lines, outline accent on closing), header pill with avatar+Mishu on all viewports
+
+---
+Task ID: typewriter-hero
+Agent: main (Z.ai)
+Task: Typewriter hero headline + header pill size match
+
+Work Log:
+- hero.tsx: replaced MaskedLine reveal with Typewriter component (React interval, 45ms/char, blinking caret motion.span, aria-hidden + h1 aria-label); headline text now "A Wanderer" (solid) / "Or a Pied Crested Cuckoo" (text-outline); sequential start delays computed from line length; buttons delay pushed to 1.15s
+- portfolio-data.ts: heroIntro.aliasLines -> ["A Wanderer", "Or a Pied Crested Cuckoo"], removed closing line
+- navbar.tsx: pill fixed to h-10 (avatar size-8, pl-1 pr-4) matching ThemeToggle size-10 and menu button size-10 exactly on all viewports
+- Verified: tsc clean; screenshots desktop light (mid-typing + final) and mobile 390
+
+Stage Summary:
+- Hero = typewriter headline with blinking caret; header trio (pill/toggle/menu) uniform h-10
+
+---
+Task ID: font-theme-pill-scroll
+Agent: main (Z.ai)
+Task: ফন্ট থিম পরিবর্তন (funky Bricolage বাদ), স্ক্রলে header pill collapse, ফুটারে হেডারের মত name+alias lines
+
+Work Log:
+- layout.tsx: Bricolage_Grotesque -> Space_Grotesk (display, variable --font-space-grotesk); অব্যবহৃত Instrument_Serif import/variable সরানো
+- globals.css: --font-display mapping স্পেস গ্রোটেস্কে; --font-serif mapping সরানো
+- hero.tsx: h1 font-semibold -> font-bold; দ্বিতীয় লাইনের text-outline বাদ — দুই লাইনই সলিড বোল্ড; typewriter motion অক্ষুণ্ণ
+- navbar.tsx: scrolled অবস্থায় pill collapse — capsule border/bg/name max-w-0+opacity-0 ট্রানজিশনে গুটিয়ে শুধু প্লেইন avatar থাকে; ThemeToggle mobile-এ ফের দৃশ্যমান (hidden sm:inline-flex -> inline-flex) — মোবাইল স্ক্রলড হেডার = [ছবি ◐ ☰] আগের মতো
+- footer.tsx: "Software engineer & entrepreneur — ... since 2015." ট্যাগলাইনের বদলে heroIntro.name (Mishu, font-bold text-xl) + aliasLines দুই লাইন (font-semibold, muted) — হেডার/হিরোর মত identity block
+- যাচাই: tsc ক্লিন; স্ক্রিনশট — ডেস্কটপ 1280 (টপ পিল সহ / স্ক্রলড কলাপ্সড / ফুটার), মোবাইল 390 (টপ / স্ক্রলড), ডার্ক মোড; console এরর শূন্য
+
+Stage Summary:
+- সাইট-wide display ফন্ট এখন Space Grotesk (প্রফেশনাল, বোল্ড-ফ্রেন্ডলি, Plex Mono-র সাথে technical পেয়ারিং)
+- Header: টপে ফুল পিল, স্ক্রলে শুধু ছবি + দুই বাটন (মোবাইলে toggle পুনরুদ্ধার)
+- ফুটার বাম ব্লক = Mishu + "A Wanderer / Or a Pied Crested Cuckoo" (heroIntro data থেকে)
+
+---
+Task ID: inter-font-smooth-header
+Agent: main (Z.ai)
+Task: আরো প্রফেশনাল ফন্ট (Space Grotesk-ও বাদ) + header pill collapse ট্রানজিশন heavily smooth করা
+
+Work Log:
+- layout.tsx: Space_Grotesk + Instrument_Sans -> Inter_Tight (display) + Inter (body) — Linear/Vercel-ধাঁচের সর্বোচ্চ প্রফেশনাল স্ট্যান্ডার্ড; IBM Plex Mono অপরিবর্তিত
+- globals.css: --font-sans: var(--font-inter), --font-display: var(--font-inter-tight)
+- navbar.tsx smoothness overhaul: header-এর transition-all duration-500 (framer-এর transform-এর সাথে কনফ্লিক্ট করে জ্যাক) -> শুধু [background-color,border-color,backdrop-filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]; pill Link-এ একই expo ease-এ border/bg/shadow/pr transition; নামের span এখন framer-motion spring (width auto<->0, opacity, marginLeft 10<->0, stiffness 260 / damping 28 / mass 0.9 — প্রায় critically-damped, কোনো bounce নেই)
+- যাচাই: tsc ক্লিন; স্ক্রিনশট — ডেস্কটপ 1280 ডার্ক(টপ/কলাপ্স-মাঝপথ/সেটেলড) + লাইট(টপ/স্ক্রলড), মোবাইল 390 লাইট(টপ/স্ক্রলড); console এরর শূন্য
+
+Stage Summary:
+- সাইট টাইপোগ্রাফি এখন Inter Tight + Inter + IBM Plex Mono (প্রফেশনাল UI স্ট্যান্ডার্ড)
+- Header pill collapse এখন spring physics-এ — ক্যাপসুলের রং আলাদাভাবে fade হয়, নাম spring-এ গুটিয়ে যায়, কোনো লোমক্ষুণ্ণ ক্লিপিং নেই
+
+---
+Task ID: github-cf-deploy
+Agent: main (Z.ai)
+Task: GitHub push + Cloudflare Pages deploy + mishu.dev domain attach
+
+Work Log:
+- git identity (abumdselim + noreply email) সেট; origin add; main -> github.com/abumdselim/mishume push (সব persona/font/header পরিবর্তনসহ)
+- next.config.ts: CF_EXPORT=1 env-এ output:"export" + images.unoptimized (ডিফল্ট standalone অক্ষত); src/app/api/route.ts: dynamic force-static যোগ
+- CF_EXPORT=1 next build: সব রাউট স্ট্যাটিক (/, /blog x4, /work x6, /api) -> out/
+- wrangler pages project create mishume + pages deploy out -> https://mishume.pages.dev (200 verified, সব রাউট 200)
+- Zone mishu.dev এই অ্যাকাউন্টে status "moved" (registrar name.com এখনো পুরনো CF অ্যাকাউন্টের NS jeff/perla-তে ফিরে আছে)
+- পুরনো "mishu" প্রজেক্ট (mishu-1kj.pages.dev) থেকে deactivated mishu.dev ডোমেইন ডিট্যাচ; mishume প্রজেক্টে mishu.dev + www.mishu.dev অ্যাটাচ
+- জোন DNS: প্লেসহোল্ডার A (192.0.2.1) @/www ডিলিট -> CNAME @ ও www -> mishume.pages.dev (proxied); MX/Email Routing + SPF/DKIM অক্ষত
+- next.config/api/pagkage-lock কমিট + push (4cadf17)
+
+Stage Summary:
+- GitHub: abumdselim/mishume (main) সিঙ্কড
+- লাইভ: https://mishume.pages.dev
+- mishu.dev: এই অ্যাকাউন্টে সম্পূর্ণ কনফিগারড — শুধু name.com-এ NS বদলে elijah.ns.cloudflare.com + kay.ns.cloudflare.com দিলেই অটো-লাইভ (SSL অটো-ইস্যু)
+
+---
+Task ID: domain-live-verify
+Agent: main (Z.ai)
+Task: User updated name.com NS per instructions ("done") — verify mishu.dev propagation + activation + live serving
+
+Work Log:
+- dig NS mishu.dev -> elijah/kay.ns.cloudflare.com (new account) — delegation fully propagated
+- Zone API initially still status "moved" (stale from old-account delegation era); Pages custom domains pending (HTTP validation)
+- Triggered zone activation_check (PUT /zones/{id}/activation_check); zone flipped to ACTIVE on first poll
+- Pages domains showed pending internally but HTTP validation passed lazily — real traffic verified directly
+- Verified: https://mishu.dev -> 200, title "Mishu — Co-Founder at Intactic", valid SSL, /work + /blog -> 200, server: cloudflare
+- https://www.mishu.dev -> 200
+
+Stage Summary:
+- mishu.dev + www.mishu.dev FULLY LIVE on Cloudflare Pages (mishume project) with auto-issued SSL
+- Full chain complete: GitHub (abumdselim/mishume) -> Cloudflare Pages -> custom domain mishu.dev
+- No further action needed by user
+
+---
+Task ID: domain-conflict-diagnosis
+Agent: main (Z.ai)
+Task: User reports mishu.dev still shows OLD website ("Co-Founder at Intactic" version) — diagnose + fix fast
+
+Work Log:
+- Title mismatch found: repo layout.tsx = "Software Engineer & Entrepreneur", mishu.dev serves "Mishu — Co-Founder at Intactic"
+- mishume.pages.dev serves NEW title (deployment 100% correct); zone DNS records correct (CNAME @/www -> mishume.pages.dev proxied); Pages custom domains = active
+- 1.1.1.1 + Google DoH: NS delegation already elijah/kay (new account) — registry-level propagation DONE
+- CRITICAL: old nameservers jeff/perla still ANSWER with old A records (172.67.138.157 / 104.21.8.62) -> old zone STILL ACTIVE in the OLD Cloudflare account
+- curl --resolve to NEW IP with SNI mishu.dev still returns old title -> Cloudflare edge hostname-routing gives precedence to the long-active old zone; purging our zone changed nothing (cache-buster test confirmed not cache)
+- git history: "Co-Founder at Intactic" existed in earlier phase of this project -> old site = old build of this portfolio deployed to the old CF account in a previous session
+- purge_everything run on new zone (insurance); no fix possible from new account — old zone must be deleted in the OLD account (no credentials available to us)
+
+Stage Summary:
+- Root cause: stale ACTIVE zone for mishu.dev in the user's OLD Cloudflare account (jeff/perla NS) wins edge hostname routing
+- Fix requires user action: delete mishu.dev zone in old CF account dashboard (or provide old account API token)
+- Once deleted, new zone takes over instantly — everything else already verified ready
