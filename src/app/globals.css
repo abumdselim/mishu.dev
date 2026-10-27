@@ -132,6 +132,25 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Touch-grade: no cheap gray tap flash on iOS/Android — elements give their
+     own instant :active feedback instead */
+  *,
+  ::before,
+  ::after {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Editorial microtypography: no orphaned last lines, balanced headings */
+  p {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
   ::selection {
     background: var(--foreground);
     color: var(--background);

@@ -24,7 +24,7 @@ export function Footer() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground"
+                className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground active:text-foreground"
               >
                 {item.label}
               </Link>

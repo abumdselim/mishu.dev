@@ -105,7 +105,7 @@ export function Contact() {
                   type="button"
                   onClick={copyEmail}
                   aria-label="Copy email address to clipboard"
-                  className="inline-flex items-center justify-center gap-2.5 border border-border px-6 py-4 font-mono text-sm transition-colors duration-300 hover:bg-foreground hover:text-background"
+                  className="inline-flex items-center justify-center gap-2.5 border border-border px-6 py-4 font-mono text-sm transition-colors duration-300 hover:bg-foreground hover:text-background active:bg-muted/60"
                 >
                   {copied ? (
                     <>
@@ -128,7 +128,7 @@ export function Contact() {
                     href={social.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex flex-col gap-1.5 px-4 py-4 transition-colors duration-300 hover:bg-muted/50"
+                    className="group flex flex-col gap-1.5 px-4 py-4 transition-colors duration-300 hover:bg-muted/50 active:bg-muted/50"
                   >
                     <span className="flex items-center gap-2.5">
                       <TechIcon slug={social.icon} size={16} />

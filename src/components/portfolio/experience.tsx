@@ -126,13 +126,13 @@ export function Experience() {
                       <span
                         aria-hidden="true"
                         className={
-                          "grid size-8 place-items-center rounded-full border transition-all duration-500 group-hover:border-foreground " +
+                          "grid size-11 place-items-center rounded-full border transition-all duration-500 group-hover:border-foreground group-active:border-foreground group-active:bg-foreground group-active:text-background md:size-8 " +
                           (open
                             ? "rotate-45 border-foreground bg-foreground text-background"
                             : "border-border")
                         }
                       >
-                        <Plus className="size-3.5" />
+                        <Plus className="size-4 md:size-3.5" />
                       </span>
                     </span>
                   </button>

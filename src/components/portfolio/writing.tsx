@@ -35,7 +35,7 @@ export function Writing() {
         <Reveal>
           <Link
             href={`/blog/${featured.slug}`}
-            className="group grid gap-8 border border-border bg-background transition-colors duration-500 hover:border-foreground lg:grid-cols-2"
+            className="group grid gap-8 border border-border bg-background transition-colors duration-500 hover:border-foreground active:border-foreground lg:grid-cols-2"
           >
             <div className="relative overflow-hidden border-b border-border lg:border-b-0 lg:border-r">
               <div
@@ -87,7 +87,7 @@ export function Writing() {
             <Reveal key={post.slug} delay={i * 0.05}>
               <Link
                 href={`/blog/${post.slug}`}
-                className="group grid gap-3 border-b border-border py-7 transition-colors duration-300 first:border-t hover:bg-background md:grid-cols-12 md:items-baseline md:gap-8 md:px-4"
+                className="group grid gap-3 border-b border-border py-7 transition-colors duration-300 first:border-t hover:bg-background active:bg-background md:grid-cols-12 md:items-baseline md:gap-8 md:px-4"
               >
                 <div className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground md:col-span-3">
                   <span>{post.date}</span>

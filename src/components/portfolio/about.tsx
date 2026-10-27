@@ -159,7 +159,7 @@ function ServiceRow({ service }: { service: (typeof services)[number] }) {
         <span
           aria-hidden="true"
           className={
-            "grid size-9 place-items-center justify-self-end rounded-full border transition-all duration-500 group-hover:border-foreground group-hover:bg-foreground group-hover:text-background " +
+            "grid size-11 place-items-center justify-self-end rounded-full border transition-all duration-500 group-hover:border-foreground group-hover:bg-foreground group-hover:text-background group-active:border-foreground group-active:bg-foreground group-active:text-background md:size-9 " +
             (open ? "rotate-45 border-foreground bg-foreground text-background" : "border-border")
           }
         >

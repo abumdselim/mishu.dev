@@ -289,7 +289,7 @@ export function Navbar() {
                     <Link
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      className="group flex items-baseline gap-4 border-b border-border py-4 md:py-[min(18px,2vh)]"
+                      className="group flex items-baseline gap-4 border-b border-border py-4 transition-opacity active:opacity-60 md:py-[min(18px,2vh)]"
                     >
                       <span className="font-mono text-xs text-muted-foreground">
                         0{i + 1}
@@ -312,7 +312,7 @@ export function Navbar() {
               <Link
                 href="/#contact"
                 onClick={() => setOpen(false)}
-                className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium transition-colors duration-300 hover:bg-foreground hover:text-background"
+                className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium transition-colors duration-300 hover:bg-foreground hover:text-background active:opacity-70"
               >
                 Let’s Talk
                 <ArrowUpRight className="size-4" />

@@ -99,7 +99,7 @@ export function Ventures() {
                 <div
                   key={v.slug}
                   className={
-                    "group flex items-center justify-center gap-4 px-6 py-9 transition-colors duration-300 hover:bg-muted/40 sm:flex-col sm:gap-5 " +
+                    "group flex items-center justify-center gap-4 px-6 py-9 transition-colors duration-300 hover:bg-muted/40 active:bg-muted/40 sm:flex-col sm:gap-5 " +
                     (ventures.length > 1
                       ? "border-b border-border last:border-b-0 sm:odd:border-r sm:[&:nth-last-child(-n+2)]:border-b-0"
                       : "")
