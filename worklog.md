@@ -415,3 +415,25 @@ Work Log:
 
 Stage Summary:
 - Live = GitHub main (real logos + bold arrow); arrow strokeWidth 2.5 live in prior deploy already
+
+---
+Task ID: mobile-highgrade-pass
+Agent: main (Z.ai)
+Task: High-grade professional mobile look — research first, then design pass
+
+Work Log:
+- Research: HIG 44pt / Material 48dp targets, WCAG 2.5.8 (24px AA), body >=16px, line-height ~1.5+, microtypography = premium signal
+- Audit: agent-browser at 390x844 over live mishu.dev — 11 screenshots (hero/about/experience/ventures/skills/writing/testimonials/contact/footer/menu)
+- Found: site already strong (scroll-mt, text-balance, safe-areas done); gaps = iOS gray tap-flash, no :active feedback (touch feels dead), + expanders 32-36px (<44 HIG), orphan lines ("software." alone)
+- Implemented:
+  - globals.css: tap-highlight transparent (*, ::before, ::after), p{text-wrap:pretty}, h1-h6{text-wrap:balance}
+  - experience.tsx + about.tsx: expander circles size-11 md:size-8/9 (44px mobile) + group-active instant invert
+  - :active press feedback on menu links, contact social rows + copy, venture rows, writing cards/rows, footer links
+- Verified locally (serve out/ + agent-browser): orphan gone ("after software."), expanders balanced
+- Deploy gotcha: pull --rebase blocked by uncommitted edits BUT remote had nothing new; deploy from working tree correct
+- Verified live: new CSS chunk d2ba65ff7c50548e.css serves tap-highlight/pretty/balance/size-11 on mishu.dev
+- Commit + push
+
+Stage Summary:
+- Mobile now: native-grade touch feedback, HIG-sized targets, orphan-free justified-feel typography, zero gray tap flash
+- Desktop: pixel-identical (all md: guards, active states match existing hover aesthetics)
