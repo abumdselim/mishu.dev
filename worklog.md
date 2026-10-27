@@ -312,3 +312,20 @@ Work Log:
 Stage Summary:
 - Mobile-only balance bump; desktop pill geometry/proportions 100% unchanged
 - Cloudflare Pages will pick up main -> live after next build
+
+---
+Task ID: manual-deploy-pill-fix
+Agent: main (Z.ai)
+Task: User reported no visible change on live — diagnose + ship
+
+Work Log:
+- Diagnosis: NO auto-deploy exists. GitHub push != deploy. Live mishu.dev = Cloudflare WORKER (wrangler.jsonc, static assets ./out); last upload was ad_hoc ~5.5h prior (ddfad91 era build)
+- Pages project 'mishu-site' also exists but only holds an old ad_hoc upload; custom domains live on the Worker
+- Built: CF_EXPORT=1 bunx next build -> out/ (verified 'size-5 md:size-[18px]' + 'text-base font-bold' in chunks)
+- Deployed: CLOUDFLARE_API_TOKEN bunx wrangler deploy -> version 9c23efc7-07e7-4414-880e-003adba210c9
+- Verified LIVE: mishu.dev JS chunks contain the new pill classes
+
+Stage Summary:
+- pill-balance fix is LIVE on mishu.dev as of 10-27 ~13:00 BST
+- Deploy procedure for future: build (bun run build:cf) + wrangler deploy — pushing alone does nothing
+- Fix is mobile-only; desktop view intentionally unchanged
