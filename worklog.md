@@ -295,3 +295,20 @@ Stage Summary:
 - Branch dev/local-work local commits: 619588f, 1d7e5d8, + contact-segment commit — NOTHING pushed to GitHub (standing user order)
 - Header = single floating pill, centered everywhere; desktop name never hides; mobile name collapses on scroll; Contact icon<->chip responsive
 - Edit workflow: /home/z/mishu.dev (git truth) -> rsync src/ -> /home/z/my-project (served by managed dev server)
+
+---
+Task ID: mobile-pill-balance
+Agent: main (Z.ai)
+Task: Mobile pill — name + icons felt too small vs avatar; make slightly bigger/bolder
+
+Work Log:
+- navbar.tsx: name text-[15px] font-semibold -> text-base font-bold (md keeps text-lg font-semibold)
+- navbar.tsx: Let's Talk arrow size-[18px] -> size-5, strokeWidth 1.8 -> 2
+- navbar.tsx: Menu/X icons size-[18px] -> size-5 md:size-[18px] (desktop untouched)
+- theme-toggle.tsx: ContrastIcon 18px -> 20px, circle stroke 1.8 -> 2 (md:size-6 unchanged)
+- bunx tsc --noEmit: only pre-existing examples/ socket.io errors; pill files clean
+- Pushed to origin/main as 8f9f87d
+
+Stage Summary:
+- Mobile-only balance bump; desktop pill geometry/proportions 100% unchanged
+- Cloudflare Pages will pick up main -> live after next build
