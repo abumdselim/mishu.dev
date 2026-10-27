@@ -114,7 +114,7 @@ function IdentityBar({
         aria-label="Let’s Talk"
         className="mx-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background md:h-12 md:w-auto md:gap-2 md:px-3.5"
       >
-        <ArrowUpRight className="size-6 md:size-5" strokeWidth={2} />
+        <ArrowUpRight className="size-6 md:size-5" strokeWidth={2.5} />
         <span className="hidden text-sm font-medium md:text-[15px] md:inline">Let’s Talk</span>
       </Link>
 
