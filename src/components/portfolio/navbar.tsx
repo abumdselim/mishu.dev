@@ -35,7 +35,7 @@ function IdentityBar({
         }}
         aria-label={`${profile.name} — home`}
         onContextMenu={(e) => e.preventDefault()}
-        className="flex items-center py-1 pl-1 pr-3.5 select-none [-webkit-touch-callout:none]"
+        className="flex items-center py-1 pl-1 md:pl-1.5 pr-3.5 select-none [-webkit-touch-callout:none]"
       >
         <Image
           src="/mishu-avatar.jpg"
@@ -44,7 +44,7 @@ function IdentityBar({
           height={112}
           priority
           draggable={false}
-          className="pointer-events-none size-10 shrink-0 rounded-full object-cover ring-1 ring-border md:size-14 dark:ring-white/60"
+          className="pointer-events-none size-10 shrink-0 rounded-full object-cover ring-1 ring-border md:size-13 dark:ring-white/20"
         />
         <span className="ml-2.5 whitespace-nowrap pr-0.5 font-display text-[15px] font-semibold tracking-tight md:text-lg">
           {profile.name}
