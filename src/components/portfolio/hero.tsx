@@ -8,54 +8,122 @@ import { heroIntro, heroPlate, profile } from "@/lib/portfolio-data";
 import { EASE } from "./reveal";
 import { Corners } from "./corners";
 
-function Typewriter({
-  text,
-  startDelay,
-  speed = 45,
-  className,
-  highlightFrom,
-}: {
-  text: string;
-  startDelay: number;
-  speed?: number;
-  className?: string;
-  /** Characters from this index on render in the signature maroon. */
-  highlightFrom?: number;
-}) {
-  const [count, setCount] = React.useState(0);
+/* The headline sequence — line 2's tail ("Pied Crested Cuckoo") sings in maroon. */
+const HEADLINE_LINES: { text: string; accentFrom?: number }[] = [
+  { text: heroIntro.aliasLines[0] },
+  { text: heroIntro.aliasLines[1], accentFrom: 5 },
+];
+
+/* Typewriter headline — ONE caret for the whole h1 (the old version rendered a
+   permanent caret per line, so two bars blinked on screen forever). Now: the
+   caret blinks at the start, types line by line — solid while typing, organic
+   per-char jitter, a small breath at word gaps, a carriage-return pause between
+   lines — keeps blinking ~2.2s after the last char, then gracefully fades away.
+   Every line always renders its caret (transparent while inactive) so line
+   boxes are reserved from the first paint — nothing below ever jumps.
+   Reduced-motion users get the full headline instantly, caret-free. */
+function TypewriterHeadline({ lines }: { lines: typeof HEADLINE_LINES }) {
+  const flat = React.useMemo(
+    () =>
+      lines.flatMap((line, li) =>
+        [...line.text].map((ch, ci) => ({
+          ch,
+          line: li,
+          accent: line.accentFrom !== undefined && ci >= line.accentFrom,
+        })),
+      ),
+    [lines],
+  );
+  const total = flat.length;
+
+  const [typed, setTyped] = React.useState(0);
+  const [phase, setPhase] = React.useState<"waiting" | "typing" | "done">("waiting");
+  const [caretGone, setCaretGone] = React.useState(false);
 
   React.useEffect(() => {
-    let i = 0;
-    let interval: number | undefined;
-    const timeout = window.setTimeout(() => {
-      interval = window.setInterval(() => {
-        i += 1;
-        setCount(i);
-        if (i >= text.length && interval) window.clearInterval(interval);
-      }, speed);
-    }, startDelay);
-    return () => {
-      window.clearTimeout(timeout);
-      if (interval) window.clearInterval(interval);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTyped(total);
+      setPhase("done");
+      setCaretGone(true);
+      return;
+    }
+    let cancelled = false;
+    const timers: number[] = [];
+    const later = (fn: () => void, ms: number) => {
+      timers.push(window.setTimeout(fn, ms));
     };
-  }, [text, startDelay, speed]);
+    const typeChar = (i: number) => {
+      if (cancelled) return;
+      setTyped(i);
+      if (i >= total) {
+        setPhase("done");
+        // Blink a moment at the end, then let the caret rest (fade out).
+        later(() => {
+          if (!cancelled) setCaretGone(true);
+        }, 2200);
+        return;
+      }
+      setPhase("typing");
+      const ch = flat[i].ch;
+      const newlineNext = i + 1 < total && flat[i + 1].line !== flat[i].line;
+      const delay =
+        50 +
+        Math.random() * 40 + // organic typewriter rhythm
+        (ch === " " ? 80 : 0) + // small breath at word gaps
+        (newlineNext ? 450 : 0); // carriage-return pause between lines
+      later(() => typeChar(i + 1), delay);
+    };
+    later(() => typeChar(0), 700); // let the hero settle in first
+    return () => {
+      cancelled = true;
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [flat, total]);
 
-  const maroonStart = highlightFrom ?? text.length;
+  /* The caret lives at the next untyped char (after completion it rests on the
+     final char). Its color follows the char it types — the maroon tail too. */
+  const caret = flat[Math.min(typed, total - 1)];
+  const activeLine = caret.line;
 
   return (
-    <span className={"block " + (className ?? "")} aria-hidden="true">
-      <span>{text.slice(0, Math.min(count, maroonStart))}</span>
-      {maroonStart < text.length ? (
-        <span className="text-maroon">
-          {text.slice(maroonStart, Math.max(count, maroonStart))}
-        </span>
-      ) : null}
-      <motion.span
-        animate={{ opacity: [1, 1, 0, 0] }}
-        transition={{ duration: 1, repeat: Infinity, times: [0, 0.5, 0.5, 1] }}
-        className="ml-[0.08em] inline-block h-[0.82em] w-[0.06em] translate-y-[0.06em] bg-foreground"
-      />
-    </span>
+    <>
+      {lines.map((line, li) => {
+        const lineStart = lines.slice(0, li).reduce((n, l) => n + l.text.length, 0);
+        const typedInLine = Math.max(0, Math.min(typed - lineStart, line.text.length));
+        const accentFrom = line.accentFrom ?? line.text.length;
+        return (
+          <span key={li} className="block">
+            <span>{line.text.slice(0, Math.min(typedInLine, accentFrom))}</span>
+            {accentFrom < line.text.length ? (
+              <span className="text-maroon">
+                {line.text.slice(accentFrom, typedInLine)}
+              </span>
+            ) : null}
+            <motion.span
+              aria-hidden="true"
+              animate={
+                caretGone || li !== activeLine
+                  ? { opacity: 0 }
+                  : phase === "typing"
+                    ? { opacity: 1 }
+                    : { opacity: [1, 1, 0, 0] }
+              }
+              transition={
+                caretGone
+                  ? { duration: 0.7, ease: "easeOut" }
+                  : phase === "typing" || li !== activeLine
+                    ? { duration: 0.12 }
+                    : { duration: 1.1, repeat: Infinity, times: [0, 0.5, 0.5, 1] }
+              }
+              className={
+                "ml-[0.08em] inline-block h-[0.82em] w-[0.06em] translate-y-[0.06em] " +
+                (caret.accent ? "bg-maroon" : "bg-foreground")
+              }
+            />
+          </span>
+        );
+      })}
+    </>
   );
 }
 
@@ -96,13 +164,7 @@ export function Hero() {
               className="font-display text-[clamp(2.6rem,6vw,4.75rem)] font-bold leading-[1.08] tracking-[-0.03em]"
               aria-label="A Wanderer — Or a Pied Crested Cuckoo"
             >
-              <Typewriter text={heroIntro.aliasLines[0]} startDelay={600} />
-              <Typewriter
-                text={heroIntro.aliasLines[1]}
-                startDelay={600 + heroIntro.aliasLines[0].length * 45 + 250}
-                // "Pied Crested Cuckoo" — everything after "Or a " sings in maroon
-                highlightFrom={5}
-              />
+              <TypewriterHeadline lines={HEADLINE_LINES} />
             </h1>
 
             <motion.div
