@@ -486,3 +486,22 @@ Work Log:
 Stage Summary:
 - Menu is now one continuous surface: pill -> panel -> pill, zero cross-fades, zero jumps, mobile + desktop, both themes
 - Closed-state pill is pixel-identical to before (rest = pure CSS, zero free space in justify-between)
+
+---
+Task ID: menu-butter-v2
+Agent: Z.ai (main)
+Task: User feedback round — PC menu panel had dead space beside it; mobile morph still not butter-smooth. Redesign open/close animation for both mobile and desktop.
+
+Work Log:
+- Diagnosed jank: capsule animated `width` while carrying backdrop-blur-xl + saturate-150 -> compositor recomputed a 24px backdrop blur every frame on mobile; open morph 0.55s vs height 0.45s mismatch; stagger started at 0.16s (perceived ~0.9s total)
+- Fix 1 (butter): `surfaceUp = open || morph` -> capsule switches to SOLID bg (blur classes removed) for the whole open/close animation; glass blur returns at rest only. transition-[background-color] 300ms masks the swap
+- Fix 2 (butter): iOS-sheet curve SHEET=[0.32,0.72,0,1] on everything; width+borderRadius+height all synced at 0.5s open / 0.38s close; per-property transitions inside animate/exit targets
+- Fix 3 (butter): stagger starts at 0.08s, steps 0.03s, items y 18->0 in 0.4s -> everything lands by ~0.65s
+- Fix 4 (desktop dead space): panelW 680 -> 1020 (min vw-48), header px md:6, panel interior now md:grid [1fr_340px]: left = 6 numbered pages, right = new aside (Socials list with handles from portfolio-data `socials`, Info block: Location/Timezone + Status with pinging emerald dot), full-width Let's Talk CTA anchored below both columns
+- Verified locally (build + http.server + agent-browser): desktop light/dark open, tablet 768 two-col fits, mobile open + mid-morph frame (organic radius expansion, no blur artifacts), Escape close restores pill + computed backdrop-filter blur(24px) saturate(1.5)
+- Rebased origin/main first, commit 507f32b, build, wrangler deploy v2ca0f7a9, zone purge x2 (first HTML fetch still HIT), live CSS chunk da79e12 contains menu classes, live screenshots 1280 + 390 both perfect
+- Known traps navigated: first CSS link in HTML is the blog chunk (check the big one); scrim and X button share aria-label "Close menu" (click scrim fails hit-test while panel covers it — use Escape)
+
+Stage Summary:
+- Menu v2 shipped: butter morph (no per-frame blur recompute, synced sheet curve, snappier stagger) + desktop panel filled with real content (socials directory + location/status) — no more dead space inside or beside the panel
+- Live version 2ca0f7a9 on mishu.dev, verified open/close on both viewports
