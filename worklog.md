@@ -466,3 +466,23 @@ Stage Summary:
 - Drop cap reads as a deliberate editorial mark in both themes (was a two-slab glitch)
 - Featured essay card gets its pattern plate back on mobile; captions no longer orphan-wrap; native UI follows the theme
 - Desktop pixel-identical (lg:static/lg:col-span-1 restore, lg:h-auto stretch verified at 1280)
+
+---
+Task ID: morphing-capsule-menu
+Agent: main (Z.ai)
+Task: User asked — can the menu be redesigned so the PILL itself smoothly/unique/professionally expands into it (mobile + PC)
+
+Work Log:
+- Rebuilt Navbar as a MORPHING CAPSULE (Apple-style fluid expansion): the pill's own shell animates width (measured resting px -> min(vw-32, 560/680)) and border-radius (999 -> 28) while the identity row inside spreads via justify-between (no-op at rest -> closed pill pixel-identical to old inline-flex)
+- Menu links unfold from UNDER the same row (height 0->auto + stagger 0.16+i*0.05); full-width black Let's Talk CTA at the bottom of the panel; dim scrim (black/20 + blur 2px, dark: black/45) behind; scrim click / Esc / link click all close
+- Menu/X icon crossfade+rotate (AnimatePresence popLayout); focus hand-off into close button on open and back to menu button on close (wasOpen guard, preventScroll)
+- Width bookkeeping: shell is CSS w-fit at rest (name-tuck on scroll still shrinks it naturally); framer owns width ONLY while morphing/open (morph {from} state) and releases it on close completion — no snaps, no stale-width flashes
+- compactName forced false while open -> name always shows in expanded panel; scroll-lock pin + exact restore untouched; MotionConfig reducedMotion="user" wraps the whole navbar
+- Removed the old fullscreen overlay entirely (single surface now)
+- Verified locally: closed pill identical, mid-morph stagger, open panel light/dark x mobile/desktop (1440), open-from-scrolled (name restores), close restores scroll to 2000px exactly + name re-tucks. Diagnostic proved pin(-2000px)/restore(2000) — earlier confusion was a test-sequence artifact (menu left open across a viewport switch)
+- Build -> wrangler deploy v bd6ef03e -> zone purge_everything -> live verified (open + closed screenshots on mishu.dev)
+- Pushed main (98417c4)
+
+Stage Summary:
+- Menu is now one continuous surface: pill -> panel -> pill, zero cross-fades, zero jumps, mobile + desktop, both themes
+- Closed-state pill is pixel-identical to before (rest = pure CSS, zero free space in justify-between)
