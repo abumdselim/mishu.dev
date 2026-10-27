@@ -12,14 +12,16 @@ import { EASE } from "./reveal";
 
 /* One shared combined-capsule recipe:
    [avatar+name | socials (desktop) | theme | Let's Talk | action]
-   Identity is purely informational — clicking it does nothing.
+   Avatar links home; the name tucks away on scroll (mobile only).
    The pill is die-hard fixed on every device. */
 function IdentityBar({
   action,
   onNavigate,
+  compactName = false,
 }: {
   action: React.ReactNode;
   onNavigate?: () => void;
+  compactName?: boolean;
 }) {
   return (
     <div className="inline-flex h-12 items-center rounded-full border border-border bg-background/80 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_-6px_rgba(0,0,0,0.12),0_20px_48px_-12px_rgba(0,0,0,0.14)] backdrop-blur-xl backdrop-saturate-150 md:h-16 dark:border-white/60 dark:bg-background/70 dark:shadow-[0_1px_2px_rgba(0,0,0,0.6),0_12px_32px_-8px_rgba(0,0,0,0.55)]">
@@ -46,9 +48,19 @@ function IdentityBar({
           draggable={false}
           className="pointer-events-none size-10 shrink-0 rounded-full object-cover ring-1 ring-border md:size-13 dark:ring-white/20"
         />
-        <span className="ml-2.5 whitespace-nowrap pr-0.5 font-display text-[15px] font-semibold tracking-tight md:text-lg">
+        <motion.span
+          aria-hidden={compactName}
+          initial={false}
+          animate={
+            compactName
+              ? { width: 0, opacity: 0, x: -10, marginLeft: 0 }
+              : { width: "auto", opacity: 1, x: 0, marginLeft: 10 }
+          }
+          transition={{ duration: 0.32, ease: EASE }}
+          className="overflow-hidden whitespace-nowrap pr-0.5 font-display text-[15px] font-semibold tracking-tight md:text-lg"
+        >
           {profile.name}
-        </span>
+        </motion.span>
       </Link>
 
       {/* Social marks — desktop only, invisible on mobile / tablet portrait */}
@@ -112,8 +124,41 @@ function IdentityBar({
 const SEGMENT_BUTTON =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background md:size-12";
 
+/* Mobile-only: tuck the name away once the user is clearly scrolling, restore
+   near the top. Desktop keeps the name forever. Hysteresis (hide >96px, show
+   <32px) stops flicker around the threshold. */
+function useCompactName() {
+  const [isMobile, setIsMobile] = React.useState(false);
+  const [compact, setCompact] = React.useState(false);
+
+  React.useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => {
+      setIsMobile(mq.matches);
+      if (!mq.matches) setCompact(false);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  React.useEffect(() => {
+    if (!isMobile) return;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setCompact((prev) => (prev ? y > 32 : y > 96));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isMobile]);
+
+  return isMobile && compact;
+}
+
 export function Navbar() {
   const [open, setOpen] = React.useState(false);
+  const compactName = useCompactName();
 
   React.useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -143,6 +188,7 @@ export function Navbar() {
           className="pointer-events-auto"
         >
           <IdentityBar
+            compactName={compactName}
             action={
               <button
                 type="button"
@@ -176,6 +222,7 @@ export function Navbar() {
             <div className="flex h-16 shrink-0 items-center justify-center px-5 md:px-8">
               <IdentityBar
                 onNavigate={() => setOpen(false)}
+                compactName={compactName}
                 action={
                   <button
                     type="button"
