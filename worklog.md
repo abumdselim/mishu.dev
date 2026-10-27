@@ -329,3 +329,24 @@ Stage Summary:
 - pill-balance fix is LIVE on mishu.dev as of 10-27 ~13:00 BST
 - Deploy procedure for future: build (bun run build:cf) + wrangler deploy — pushing alone does nothing
 - Fix is mobile-only; desktop view intentionally unchanged
+
+---
+Task ID: pill-icons-and-offset
+Agent: main (Z.ai)
+Task: Icons still felt small vs avatar (user: never asked for bigger NAME, keep it); check if pill should sit lower on mobile per industry standard; manual deploy
+
+Work Log:
+- User clarified: name bump stays as-is; the ICONS vs 40px avatar were the real complaint
+- navbar.tsx: arrow size-6 md:size-5 (desktop back to 20px), Menu/X size-6 md:size-[18px]
+- theme-toggle.tsx: ContrastIcon uniform size-6 (24px = 60% of avatar; desktop already 24)
+- Offset verified: old mobile top = max(10px, safe-area) — off 8pt grid AND zero gap below notch on notched phones
+- New: top/pt = calc(env(safe-area-inset-top,0px) + 1rem) in header + overlay (mirrored, no shift on menu open); desktop md:top-6 untouched
+- NOTE: grep output transport once displayed top-[max( as top-ax( — was display artifact only; od -c proved file intact. No corruption ever existed.
+- Build gotcha: fonts.gstatic.com woff2 fetch timed out inside Turbopack while curl was fast -> fixed with NODE_OPTIONS=--dns-result-order=ipv4first (IPv6 stall)
+- Built (CF_EXPORT=1) -> wrangler deploy -> version eab38900; verified LIVE css top:calc(...) + js size-6 md:size-[18px] on mishu.dev
+- Pushed main
+
+Stage Summary:
+- Mobile pill: 16px+safe-area from top; uniform 24px icon glyphs balanced against 40px avatar
+- Desktop pixel-identical to before this session's icon round (name/offset/icons all md: pinned to originals)
+- Reliable build flag for this repo: NODE_OPTIONS=--dns-result-order=ipv4first
