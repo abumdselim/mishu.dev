@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { navItems, pillSocials, profile } from "@/lib/portfolio-data";
+import { navItems, pillSocials, profile, socials } from "@/lib/portfolio-data";
 import { TechIcon } from "@/components/icons/tech-icon";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { EASE } from "./reveal";
@@ -128,6 +128,11 @@ function IdentityBar({
   );
 }
 
+/* iOS-sheet easing — the butter curve for the menu morph: fast attack, long
+   silky decel, zero overshoot (the capsule never wobbles). Paired with synced
+   width/height durations so the corner travels one clean diagonal. */
+const SHEET: [number, number, number, number] = [0.32, 0.72, 0, 1];
+
 /* Circular inner-segment button (hover inverts) */
 const SEGMENT_BUTTON =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background md:size-12";
@@ -183,7 +188,7 @@ export function Navbar() {
     const from = el ? el.offsetWidth : 0;
     closedWRef.current = from;
     const vw = window.innerWidth;
-    setPanelW(Math.min(vw - 32, vw >= 768 ? 680 : 560));
+    setPanelW(Math.min(vw - 32, vw >= 768 ? 1020 : 560));
     setMorph({ from });
     setOpen(true);
   };
@@ -269,6 +274,11 @@ export function Navbar() {
     }
   }, [open]);
 
+  /* Solid surface while morphing/open — backdrop-blur is disabled for the
+     whole animation (recomputing a 24px backdrop blur on every width frame
+     was the mobile jank); the glassy translucency returns at rest. */
+  const surfaceUp = open || morph !== null;
+
   return (
     <MotionConfig reducedMotion="user">
       {/* Dim scrim behind the capsule — click anywhere outside closes */}
@@ -291,7 +301,7 @@ export function Navbar() {
       {/* Floating pill — die-hard fixed in place, identical at every scroll position.
           Mobile: safe-area + 16px — the 8-pt-grid / HIG-standard edge margin, so the
           pill clears the notch with real breathing room; desktop keeps 24px. */}
-      <header className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)_+_1rem)] z-50 flex justify-center px-4 md:top-6">
+      <header className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)_+_1rem)] z-50 flex justify-center px-4 md:top-6 md:px-6">
         <motion.div
           initial={{ y: -72, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -313,7 +323,17 @@ export function Navbar() {
               width: open ? panelW : morph ? morph.from : undefined,
               borderRadius: open ? 28 : 999,
             }}
-            transition={{ duration: 0.55, ease: EASE }}
+            transition={
+              open
+                ? {
+                    width: { duration: 0.5, ease: SHEET },
+                    borderRadius: { duration: 0.5, ease: SHEET },
+                  }
+                : {
+                    width: { duration: 0.38, ease: SHEET },
+                    borderRadius: { duration: 0.38, ease: SHEET },
+                  }
+            }
             onAnimationComplete={() => {
               if (!open) {
                 const el = shellRef.current;
@@ -321,8 +341,12 @@ export function Navbar() {
                 setMorph(null); // release width back to CSS w-fit
               }
             }}
-            style={{ maxWidth: "calc(100vw - 2rem)" }}
-            className="w-fit overflow-hidden border border-border bg-background/80 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_-6px_rgba(0,0,0,0.12),0_20px_48px_-12px_rgba(0,0,0,0.14)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/60 dark:bg-background/70 dark:shadow-[0_1px_2px_rgba(0,0,0,0.6),0_12px_32px_-8px_rgba(0,0,0,0.55)]"
+            className={
+              "w-fit max-w-[calc(100vw-2rem)] overflow-hidden border border-border shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_-6px_rgba(0,0,0,0.12),0_20px_48px_-12px_rgba(0,0,0,0.14)] transition-[background-color] duration-300 md:max-w-[calc(100vw-3rem)] dark:border-white/60 dark:shadow-[0_1px_2px_rgba(0,0,0,0.6),0_12px_32px_-8px_rgba(0,0,0,0.55)] " +
+              (surfaceUp
+                ? "bg-background dark:bg-background"
+                : "bg-background/80 backdrop-blur-xl backdrop-saturate-150 dark:bg-background/70")
+            }
           >
             <IdentityBar
               compactName={compactName && !open}
@@ -363,45 +387,129 @@ export function Navbar() {
                 <motion.div
                   key="panel"
                   initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.45, ease: EASE }}
+                  animate={{
+                    height: "auto",
+                    opacity: 1,
+                    transition: {
+                      height: { duration: 0.5, ease: SHEET },
+                      opacity: { duration: 0.26, ease: "easeOut" },
+                    },
+                  }}
+                  exit={{
+                    height: 0,
+                    opacity: 0,
+                    transition: {
+                      height: { duration: 0.36, ease: SHEET },
+                      opacity: { duration: 0.15, ease: "linear" },
+                    },
+                  }}
                   className="overflow-hidden"
                 >
                   <nav
                     aria-label="Site"
-                    className="max-h-[calc(100svh-8rem)] overflow-y-auto px-4 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    className="max-h-[calc(100svh-8rem)] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                   >
-                    {navItems.map((item, i) => (
-                      <motion.div
-                        key={item.href}
-                        initial={{ opacity: 0, y: 14 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.35, delay: 0.16 + i * 0.05, ease: EASE }}
-                      >
-                        <Link
-                          href={item.href}
-                          onClick={closeMenu}
-                          className="group flex items-baseline gap-4 border-b border-border px-2 py-3.5 transition-opacity active:opacity-60 last:border-b-0"
+                    <div className="px-4 pt-1 md:grid md:grid-cols-[1fr_340px] md:gap-x-12 md:px-6 md:pt-2">
+                      {/* Primary pages — left column */}
+                      <div>
+                        {navItems.map((item, i) => (
+                          <motion.div
+                            key={item.href}
+                            initial={{ opacity: 0, y: 18 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.08 + i * 0.03, ease: SHEET }}
+                          >
+                            <Link
+                              href={item.href}
+                              onClick={closeMenu}
+                              className="group flex items-baseline gap-4 border-b border-border px-2 py-3.5 transition-opacity active:opacity-60 last:border-b-0 md:px-3"
+                            >
+                              <span className="font-mono text-xs text-muted-foreground md:text-[13px]">
+                                0{i + 1}
+                              </span>
+                              <span className="font-display text-2xl font-medium leading-[1.1] tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 md:text-3xl">
+                                {item.label}
+                              </span>
+                            </Link>
+                          </motion.div>
+                        ))}
+                      </div>
+
+                      {/* Socials + info — right column fills the desktop panel */}
+                      <aside className="hidden flex-col border-l border-border pl-10 md:flex">
+                        <motion.p
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.3, delay: 0.16 }}
+                          className="pb-1.5 pt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground"
                         >
-                          <span className="font-mono text-xs text-muted-foreground">
-                            0{i + 1}
-                          </span>
-                          <span className="font-display text-2xl font-medium leading-[1.1] tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 md:text-3xl">
-                            {item.label}
-                          </span>
-                        </Link>
-                      </motion.div>
-                    ))}
+                          Socials
+                        </motion.p>
+                        {socials.map((social, i) => (
+                          <motion.div
+                            key={social.label}
+                            initial={{ opacity: 0, y: 14 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.36, delay: 0.16 + i * 0.035, ease: SHEET }}
+                          >
+                            <a
+                              href={social.href}
+                              target={social.href.startsWith("http") ? "_blank" : undefined}
+                              rel="noreferrer"
+                              className="group flex items-center gap-3 border-b border-border py-2.5 transition-opacity active:opacity-60"
+                            >
+                              <TechIcon slug={social.icon} size={16} className="text-muted-foreground" />
+                              <span className="shrink-0 text-sm font-medium">{social.label}</span>
+                              <span className="ml-auto min-w-0 truncate pl-2 font-mono text-xs text-muted-foreground">
+                                {social.handle}
+                              </span>
+                              <ArrowUpRight className="size-3.5 shrink-0 -translate-x-0.5 translate-y-0.5 text-muted-foreground opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100" />
+                            </a>
+                          </motion.div>
+                        ))}
+                        <motion.div
+                          initial={{ opacity: 0, y: 14 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.36,
+                            delay: 0.16 + socials.length * 0.035,
+                            ease: SHEET,
+                          }}
+                          className="mt-auto pt-5"
+                        >
+                          <p className="pb-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                            Info
+                          </p>
+                          <div className="flex items-baseline justify-between gap-3 border-b border-border py-2.5">
+                            <span className="shrink-0 text-sm font-medium">Location</span>
+                            <span className="truncate font-mono text-xs text-muted-foreground">
+                              {profile.location} · {profile.timezone}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-3 py-2.5">
+                            <span className="text-sm font-medium">Status</span>
+                            <span className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
+                              <span className="relative flex size-1.5">
+                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                                <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+                              </span>
+                              Open for select work
+                            </span>
+                          </div>
+                        </motion.div>
+                      </aside>
+                    </div>
+
+                    {/* CTA — anchored across the full panel width */}
                     <motion.div
-                      initial={{ opacity: 0, y: 14 }}
+                      initial={{ opacity: 0, y: 18 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{
-                        duration: 0.35,
-                        delay: 0.16 + navItems.length * 0.05,
-                        ease: EASE,
+                        duration: 0.4,
+                        delay: 0.08 + navItems.length * 0.03,
+                        ease: SHEET,
                       }}
-                      className="pt-3"
+                      className="px-4 pb-4 pt-3 md:px-6 md:pb-6"
                     >
                       <Link
                         href="/#contact"
