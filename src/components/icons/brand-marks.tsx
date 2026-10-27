@@ -1,8 +1,7 @@
 /* ==================================================================
-   BESPOKE BRAND MARKS
-   Hand-drawn monochrome SVG logos for ventures, plus a typographic
-   monogram fallback for ventures without a bespoke mark.
-   All marks: 24x24 grid, 1.7 stroke, currentColor — one family.
+   VENTURE MARKS
+   Real venture logos (served from /public/ventures) with a
+   hand-drawn SVG mark and a typographic monogram as fallbacks.
    ================================================================== */
 
 export type MarkId = "intactic";
@@ -12,6 +11,18 @@ export const markRegistry: Record<MarkId, string> = {
   intactic:
     "M8 5.5h8M8 18.5h8M12 5.5v13",
 };
+
+/* Venture slug -> official logo image (square tile, from the venture's own site) */
+export const logoRegistry: Record<string, string> = {
+  "intactic-group": "/ventures/ig.png",
+  intactic: "/ventures/intactic.png",
+  chattametro: "/ventures/chattametro.png",
+  shamlai: "/ventures/shamlai.png",
+};
+
+export function logoForSlug(slug: string): string | null {
+  return logoRegistry[slug] ?? null;
+}
 
 export function BrandMark({
   id,
@@ -79,7 +90,8 @@ export function MonogramMark({
   );
 }
 
-/* Venture mark: the bespoke SVG when the slug has one, the monogram otherwise */
+/* Venture mark: the official logo image when available, then the
+   bespoke SVG, then the typographic monogram */
 export function VentureMark({
   slug,
   name,
@@ -91,6 +103,23 @@ export function VentureMark({
   size?: number;
   className?: string;
 }) {
+  const logo = logoForSlug(slug);
+  if (logo) {
+    return (
+      <img
+        src={logo}
+        alt=""
+        width={size}
+        height={size}
+        loading="lazy"
+        decoding="async"
+        aria-hidden="true"
+        className={
+          "shrink-0 rounded-[6px] object-cover " + (className ?? "")
+        }
+      />
+    );
+  }
   const mark = markForSlug(slug);
   if (mark) {
     return <BrandMark id={mark} size={size} className={className} />;
