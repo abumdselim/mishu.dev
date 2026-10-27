@@ -402,3 +402,16 @@ Work Log:
 
 Stage Summary:
 - Jump arrow reads noticeably bolder in the pill; nothing else touched
+
+---
+Task ID: arrow-bold-followup-deploy
+Agent: main (Z.ai)
+Task: Deploy user's parallel content commit (venture logos) alongside arrow-bold
+
+Work Log:
+- Remote had 1b44222 'Use official venture logos from live sites' (undeployed); rebased arrow-bold onto it, pushed 0f43c14
+- Rebuilt + deployed + purge_everything
+- NOTE: user is committing directly to main in parallel sessions — every deploy must start with git fetch + rebase
+
+Stage Summary:
+- Live = GitHub main (real logos + bold arrow); arrow strokeWidth 2.5 live in prior deploy already
