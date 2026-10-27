@@ -64,7 +64,7 @@ function IdentityBar({
               : { width: "auto", opacity: 1, x: 0, marginLeft: 10 }
           }
           transition={{ duration: 0.32, ease: EASE }}
-          className="overflow-hidden whitespace-nowrap pr-0.5 font-display text-[15px] font-semibold tracking-tight md:text-lg"
+          className="overflow-hidden whitespace-nowrap pr-0.5 font-display text-base font-bold tracking-tight md:text-lg md:font-semibold"
         >
           {profile.name}
         </motion.span>
@@ -114,7 +114,7 @@ function IdentityBar({
         aria-label="Let’s Talk"
         className="mx-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background md:h-12 md:w-auto md:gap-2 md:px-3.5"
       >
-        <ArrowUpRight className="size-[18px] md:size-5" strokeWidth={1.8} />
+        <ArrowUpRight className="size-5" strokeWidth={2} />
         <span className="hidden text-sm font-medium md:text-[15px] md:inline">Let’s Talk</span>
       </Link>
 
@@ -232,7 +232,7 @@ export function Navbar() {
                 aria-expanded={open}
                 className={SEGMENT_BUTTON + " mr-1"}
               >
-                <Menu className="size-[18px]" />
+                <Menu className="size-5 md:size-[18px]" />
               </button>
             }
           />
@@ -266,7 +266,7 @@ export function Navbar() {
                     aria-label="Close menu"
                     className={SEGMENT_BUTTON + " mr-1"}
                   >
-                    <X className="size-[18px]" />
+                    <X className="size-5 md:size-[18px]" />
                   </button>
                 }
               />
