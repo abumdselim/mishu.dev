@@ -350,3 +350,26 @@ Stage Summary:
 - Mobile pill: 16px+safe-area from top; uniform 24px icon glyphs balanced against 40px avatar
 - Desktop pixel-identical to before this session's icon round (name/offset/icons all md: pinned to originals)
 - Reliable build flag for this repo: NODE_OPTIONS=--dns-result-order=ipv4first
+
+---
+Task ID: statusbar-transparent
+Agent: main (Z.ai)
+Task: Make mobile status bar transparent/blended when visiting mishu.dev
+
+Work Log:
+- Site had NO theme-color / viewport-fit at all -> browser default chrome
+- Converted --background oklch to exact hex: light oklch(0.99 0 0)=#fcfcfc, dark oklch(0.13 0 0)=#070707
+- layout.tsx: viewport export (width, initialScale, viewportFit=cover, themeColor=#fcfcfc) + appleWebApp {capable, statusBarStyle=black-translucent, title} + body pb-[env(safe-area-inset-bottom)]
+- NEW status-bar-sync.tsx: client comp syncing meta[name=theme-color] to resolvedTheme (site is toggle-driven, media-query meta would desync on manual dark toggle)
+- Removed stray junk file '--viewport' (accidental committed PNG at repo root)
+- Build OK (NODE_OPTIONS=--dns-result-order=ipv4first); wrangler deploy v 7fb03472 then 56e56fdb
+- DEPLOY DEBUGGING: live / kept serving old HTML on BOTH mishu.dev + workers.dev while new chunks 200 OK; query-string cache-bust returned NEW html -> stale edge cache of bare '/', cache ignores max-age=0+must-revalidate (cf-cache-status HIT). wrangler said 'No updated asset files' because manifest ALREADY had new files
+- FIX: purge_cache purge_everything on zone af6ff76c418971c0c75e3db9aefd8113 -> SUCCESS
+- Verified live mishu.dev: theme-color + black-translucent + viewport-fit=cover all present
+- NOTE: workers.dev mirror bare '/' may stay stale (no zone purge possible there); query-fetch proves origin correct; will age out
+- LESSON for every HTML-changing deploy: run zone purge_everything after wrangler deploy
+
+Stage Summary:
+- Status bar now blends with page bg (light #fcfcfc / dark #070707 following the pill's theme dial)
+- Home-screen standalone (iOS) gets true transparent overlay status bar; content already safe-area-aware
+- Pushed to origin/main
