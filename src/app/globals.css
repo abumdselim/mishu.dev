@@ -132,6 +132,10 @@
   }
   html {
     scroll-behavior: smooth;
+    /* Keep the scrollbar (and its gutter) permanently: when the menu locks the
+       page the viewport must not widen, or the centered pill hops sideways. */
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground;

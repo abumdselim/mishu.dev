@@ -53,7 +53,7 @@ export function ThemeToggle({
         (className ?? "")
       }
     >
-      <ContrastIcon className="size-6 transition-transform duration-500 group-hover:rotate-180" />
+      <ContrastIcon className="size-6" />
     </button>
   );
 }
