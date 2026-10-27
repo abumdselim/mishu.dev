@@ -437,3 +437,32 @@ Work Log:
 Stage Summary:
 - Mobile now: native-grade touch feedback, HIG-sized targets, orphan-free justified-feel typography, zero gray tap flash
 - Desktop: pixel-identical (all md: guards, active states match existing hover aesthetics)
+
+---
+Task ID: mobile-highgrade-pass-2
+Agent: main (Z.ai)
+Task: Round 2 of high-grade professional mobile pass — visual/layout fixes found in fresh audit
+
+Work Log:
+- Fresh clone + bun install (env was reset); remote had nothing new
+- Audit (agent-browser 390x844 over LIVE mishu.dev, 14 screenshots + dark): found
+  1) Experience ledger BROKEN on mobile — all period/stack/location fields empty in data, so the expander circle auto-placed onto its own grid row far below the role title (huge dead space, looked broken)
+  2) Bio drop cap glitch — ::first-letter swallows the following apostrophe per CSS spec -> "I'" both at 4.6rem = two slabs (very visible in dark mode)
+  3) Writing featured essay card: pattern plate collapsed to 1px on mobile (no intrinsic height; desktop works via grid stretch)
+  4) Skills caption orphan wrap ("...STAY / UP")
+  5) No color-scheme -> browser-native UI (scrollbars/controls/overscroll glow) ignores theme
+- Fixes:
+  - experience.tsx: button +relative; expander span absolute right-0 top-4 (mobile: pinned to title line's right edge, out of grid flow) lg:static lg:col-span-1 (desktop in-flow, pixel-identical); role block pr-14 lg:pr-0 so titles never run under the circle
+  - about.tsx: drop cap via real span (paragraph.charAt(0)) + slice(1) rest; mobile text-[3.4rem] / md:4.6rem; ::first-letter classes removed
+  - writing.tsx: pattern plate h-36 sm:h-44 lg:h-auto; featured label + skills captions [text-wrap:balance]
+  - globals.css: color-scheme light on :root / dark on .dark
+- Research confirmed: first-letter punctuation inclusion (spec), custom-span drop cap is the standard fix; color-scheme per web.dev opts UA stylesheet into theme defaults
+- bun install -> build (NODE_OPTIONS=--dns-result-order=ipv4first CF_EXPORT=1) -> verified locally (serve out/ 4173, mobile + desktop 1280 screenshots) -> wrangler deploy v26572428 -> zone purge_everything -> live verified
+- NOTE: build had TWO css chunks (8.7KB blog + 133KB main); verify the 133KB one for globals (first <link> in HTML is the small one)
+- Pushed main (8788325)
+
+Stage Summary:
+- Mobile ledger rows now iOS-style: role title + (+) circle on one line — the single worst mobile artifact is gone
+- Drop cap reads as a deliberate editorial mark in both themes (was a two-slab glitch)
+- Featured essay card gets its pattern plate back on mobile; captions no longer orphan-wrap; native UI follows the theme
+- Desktop pixel-identical (lg:static/lg:col-span-1 restore, lg:h-auto stretch verified at 1280)
