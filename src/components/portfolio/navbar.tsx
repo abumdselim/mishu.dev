@@ -238,36 +238,40 @@ export function Navbar() {
 
             <nav
               aria-label="Site"
-              className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center overflow-y-auto px-8 py-6 md:max-w-2xl"
+              className="mx-auto flex w-full max-w-xl flex-1 flex-col overflow-y-auto px-8 py-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:max-w-3xl md:py-8 lg:max-w-4xl"
             >
-              {navItems.map((item, i) => (
-                <motion.div
-                  key={item.href}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.32, delay: 0.03 + i * 0.03, ease: EASE }}
-                >
-                  <Link
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className="group flex items-baseline gap-4 border-b border-border py-4 md:py-5"
+              {/* my-auto = safe centering: centers when it fits, scrolls from the
+                  top when it doesn't (justify-center would clip both ends) */}
+              <div className="my-auto">
+                {navItems.map((item, i) => (
+                  <motion.div
+                    key={item.href}
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.32, delay: 0.03 + i * 0.03, ease: EASE }}
                   >
-                    <span className="font-mono text-xs text-muted-foreground">
-                      0{i + 1}
-                    </span>
-                    <span className="font-display text-3xl font-medium tracking-tight transition-transform duration-300 group-hover:translate-x-2 md:text-5xl">
-                      {item.label}
-                    </span>
-                  </Link>
-                </motion.div>
-              ))}
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className="group flex items-baseline gap-4 border-b border-border py-4 md:py-[min(18px,2vh)]"
+                    >
+                      <span className="font-mono text-xs text-muted-foreground">
+                        0{i + 1}
+                      </span>
+                      <span className="font-display text-3xl font-medium leading-[1.1] tracking-tight transition-transform duration-300 group-hover:translate-x-2 md:text-[min(44px,5.2vh)]">
+                        {item.label}
+                      </span>
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
             </nav>
 
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.3, delay: 0.12, ease: EASE }}
-              className="mx-auto flex w-full max-w-xl shrink-0 px-8 pb-8 md:max-w-2xl"
+              className="mx-auto flex w-full max-w-xl shrink-0 px-8 pb-8 md:max-w-3xl lg:max-w-4xl"
             >
               <Link
                 href="/#contact"
