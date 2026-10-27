@@ -11,6 +11,27 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
+  /* Defeat every cache layer (iOS Safari, preview proxies) in live/dev mode:
+     the origin always ships fresh HTML + assets, nothing may be stored. */
+  ...(isStaticExport
+    ? {}
+    : {
+        async headers() {
+          return [
+            {
+              source: "/:path*",
+              headers: [
+                {
+                  key: "Cache-Control",
+                  value: "no-store, no-cache, must-revalidate, max-age=0",
+                },
+                { key: "Pragma", value: "no-cache" },
+                { key: "Expires", value: "0" },
+              ],
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;

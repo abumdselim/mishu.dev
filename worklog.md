@@ -276,3 +276,22 @@ Stage Summary:
 - Root cause: stale ACTIVE zone for mishu.dev in the user's OLD Cloudflare account (jeff/perla NS) wins edge hostname routing
 - Fix requires user action: delete mishu.dev zone in old CF account dashboard (or provide old account API token)
 - Once deleted, new zone takes over instantly — everything else already verified ready
+
+---
+Task ID: preview+floating-pill
+Agent: main (Z.ai)
+Task: Local preview of cloned repo + header redesign (user-iterated): floating single pill with responsive collapse + Contact segment
+
+Work Log:
+- Environment battle: port 3000 binders get killed externally (~1-2 min) — next dev (nohup, setsid) AND static caddy all reaped; static export CF_EXPORT=1 -> out/ (14 pages) served via caddy try_files on 3311 worked, but XTransformPort param-preview breaks relative asset URLs
+- Final preview path: repo code rsynced to /home/z/my-project (src/public/prisma/db/configs) + sandbox-sanctioned .zscripts/dev.sh -> managed next dev survives; gateway :81 verified (title, /work/pulse, screenshots)
+- navbar.tsx redesign (4 user rounds): 3 pills -> ONE combined capsule [avatar+Mishu | ◐ | ☰] -> bar removed, capsule floats (fixed top-4, pointer-events-none) -> spring name-collapse on scroll -> collapse scoped to <md only (matchMedia) + Contact segment added
+- theme-toggle.tsx: new bare prop (borderless size-9 segment for in-capsule use)
+- Overlay menu = sole navigation on all devices: numbered links md:text-5xl, Let's Talk CTA, location line, ESC close, aria-modal
+- Contact segment: mobile icon-only circle, md+ dark chip (Mail + "Contact") -> /#contact
+- Verified agent-browser 1440/1024/768/390 (top/scrolled/menu/dark/link-nav); tsc+eslint clean; zero console errors
+
+Stage Summary:
+- Branch dev/local-work local commits: 619588f, 1d7e5d8, + contact-segment commit — NOTHING pushed to GitHub (standing user order)
+- Header = single floating pill, centered everywhere; desktop name never hides; mobile name collapses on scroll; Contact icon<->chip responsive
+- Edit workflow: /home/z/mishu.dev (git truth) -> rsync src/ -> /home/z/my-project (served by managed dev server)
