@@ -30,7 +30,13 @@ function ContrastIcon({ className }: { className?: string }) {
   );
 }
 
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({
+  className,
+  bare = false,
+}: {
+  className?: string;
+  bare?: boolean;
+}) {
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
@@ -39,7 +45,9 @@ export function ThemeToggle({ className }: { className?: string }) {
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       aria-label="Toggle color theme"
       className={
-        "group inline-flex size-10 items-center justify-center rounded-full border border-border transition-colors duration-300 hover:bg-foreground hover:text-background " +
+        (bare
+          ? "group inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background "
+          : "group inline-flex size-11 items-center justify-center rounded-full border border-border bg-background/70 shadow-sm transition-colors duration-300 hover:bg-foreground hover:text-background ") +
         (className ?? "")
       }
     >
