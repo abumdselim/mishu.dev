@@ -25,7 +25,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mishu — Software Engineer & Entrepreneur",
+  title: "Mishu",
   description:
     "The engineering ledger of Mishu (Abu Md Selim) — software engineer and entrepreneur building digital products and the ventures behind them. Selected work, ventures, writing and field notes from Chittagong.",
   keywords: [
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   // app/icon.png (circular), app/favicon.ico (16/32/48) and app/apple-icon.png
   // — Next's file conventions emit the <link> tags automatically.
   openGraph: {
-    title: "Mishu — Software Engineer & Entrepreneur",
+    title: "Mishu",
     description:
       "I build digital products and the ventures behind them. Work, ventures, engineering notes and essays.",
     siteName: "Mishu",
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Mishu — Software Engineer & Entrepreneur",
+    title: "Mishu",
     description:
       "I build digital products and the ventures behind them. Work, ventures, engineering notes and essays.",
   },
