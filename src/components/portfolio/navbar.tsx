@@ -12,7 +12,8 @@ import { EASE } from "./reveal";
 
 /* One shared combined-capsule recipe:
    [avatar+name | socials (desktop) | theme | Let's Talk | action]
-   The name never hides — the pill is die-hard fixed on every device. */
+   Identity is purely informational — clicking it does nothing.
+   The pill is die-hard fixed on every device. */
 function IdentityBar({
   action,
   onNavigate,
@@ -21,30 +22,26 @@ function IdentityBar({
   onNavigate?: () => void;
 }) {
   return (
-    <div className="inline-flex h-12 items-center rounded-full border border-border bg-background shadow-sm dark:border-white/60">
-      <Link
-        href="/#top"
-        onClick={onNavigate}
-        aria-label={`${profile.name} — back to top`}
-        className="flex items-center rounded-l-full py-1 pl-1 pr-3.5 transition-colors duration-300 hover:bg-foreground/5"
-      >
+    <div className="inline-flex h-12 items-center rounded-full border border-border bg-background shadow-sm md:h-14 dark:border-white/60">
+      {/* Identity — not a link, not a button: nothing happens on click */}
+      <div className="flex items-center py-1 pl-1 pr-3.5">
         <Image
           src="/mishu-avatar.jpg"
           alt="Mishu — portrait"
-          width={72}
-          height={72}
+          width={96}
+          height={96}
           priority
-          className="size-10 shrink-0 rounded-full object-cover ring-1 ring-border dark:ring-white/60"
+          className="size-10 shrink-0 rounded-full object-cover ring-1 ring-border md:size-12 dark:ring-white/60"
         />
-        <span className="ml-2.5 whitespace-nowrap pr-0.5 font-display text-[15px] font-semibold tracking-tight">
+        <span className="ml-2.5 whitespace-nowrap pr-0.5 font-display text-[15px] font-semibold tracking-tight md:text-base">
           {profile.name}
         </span>
-      </Link>
+      </div>
 
       {/* Social marks — desktop only, invisible on mobile / tablet portrait */}
       <span
         aria-hidden="true"
-        className="hidden h-6 w-px shrink-0 bg-border lg:block dark:bg-white/60"
+        className="hidden h-6 w-px shrink-0 bg-border md:h-7 lg:block dark:bg-white/60"
       />
       <div className="hidden items-center gap-0.5 lg:flex">
         {pillSocials.map((social) => (
@@ -55,43 +52,43 @@ function IdentityBar({
             rel="noreferrer"
             aria-label={social.label}
             title={social.label}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background"
           >
-            <TechIcon slug={social.icon} size={16} />
+            <TechIcon slug={social.icon} size={20} />
           </a>
         ))}
       </div>
       <span
         aria-hidden="true"
-        className="hidden h-6 w-px shrink-0 bg-border lg:block dark:bg-white/60"
+        className="hidden h-6 w-px shrink-0 bg-border md:h-7 lg:block dark:bg-white/60"
       />
 
       {/* Mobile-only divider between identity and theme */}
       <span
         aria-hidden="true"
-        className="h-6 w-px shrink-0 bg-border lg:hidden dark:bg-white/60"
+        className="h-6 w-px shrink-0 bg-border md:h-7 lg:hidden dark:bg-white/60"
       />
 
       <ThemeToggle bare className="mx-0.5" />
       <span
         aria-hidden="true"
-        className="h-6 w-px shrink-0 bg-border dark:bg-white/60"
+        className="h-6 w-px shrink-0 bg-border md:h-7 dark:bg-white/60"
       />
 
-      {/* Let's Talk — icon-only on mobile, outlined chip on desktop (never black) */}
+      {/* Let's Talk — icon-only on mobile, plain text+arrow on desktop (no border, never black) */}
       <Link
         href="/#contact"
         onClick={onNavigate}
         aria-label="Let’s Talk"
-        className="mx-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background md:h-9 md:w-auto md:gap-1.5 md:border md:border-border md:px-3.5"
+        className="mx-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background md:h-11 md:w-auto md:gap-1.5 md:px-3"
       >
-        <ArrowUpRight className="size-[18px] md:size-4" strokeWidth={1.8} />
-        <span className="hidden text-xs font-medium md:inline">Let’s Talk</span>
+        <ArrowUpRight className="size-[18px]" strokeWidth={1.8} />
+        <span className="hidden text-sm font-medium md:inline">Let’s Talk</span>
       </Link>
 
       <span
         aria-hidden="true"
-        className="h-6 w-px shrink-0 bg-border dark:bg-white/60"
+        className="h-6 w-px shrink-0 bg-border md:h-7 dark:bg-white/60"
       />
       {action}
     </div>

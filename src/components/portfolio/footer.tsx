@@ -1,13 +1,9 @@
 "use client";
 
-import * as React from "react";
 import Link from "next/link";
-import { ArrowUp } from "lucide-react";
 import { heroIntro, navItems, profile } from "@/lib/portfolio-data";
 
 export function Footer() {
-  const toTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
-
   return (
     <footer className="mt-auto border-t border-border">
       <div className="mx-auto w-full max-w-6xl px-5 py-12 md:px-8">
@@ -41,18 +37,10 @@ export function Footer() {
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/80">
             © {new Date().getFullYear()} {profile.name}
           </p>
-          <div className="flex items-center gap-5">
-            <p className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/60 lg:block">
+          <div className="flex items-center">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/60">
               Next.js · Tailwind · Framer Motion
             </p>
-            <button
-              type="button"
-              onClick={toTop}
-              aria-label="Back to top"
-              className="group inline-flex size-10 items-center justify-center rounded-full border border-border transition-colors duration-300 hover:bg-foreground hover:text-background"
-            >
-              <ArrowUp className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
-            </button>
           </div>
         </div>
       </div>

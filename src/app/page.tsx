@@ -1,4 +1,5 @@
 import { Navbar } from "@/components/portfolio/navbar";
+import { BackToTop } from "@/components/portfolio/back-to-top";
 import { SideRail } from "@/components/portfolio/side-rail";
 import { Hero } from "@/components/portfolio/hero";
 import { Marquee } from "@/components/portfolio/marquee";
@@ -16,6 +17,7 @@ export default function Home() {
   return (
     <div id="top" className="flex min-h-svh flex-col">
       <Navbar />
+      <BackToTop />
       <SideRail />
       <main className="flex-1">
         <Hero />
