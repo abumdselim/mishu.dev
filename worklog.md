@@ -388,3 +388,17 @@ Work Log:
 Stage Summary:
 - mishu.dev = rebased tree (real ventures + status-bar blend) fully deployed and purged
 - Deploy ritual confirmed: build -> wrangler deploy -> zone purge_everything -> query-bust verify
+
+---
+Task ID: arrow-bold
+Agent: main (Z.ai)
+Task: User screenshot arrow pointed at pill's jump arrow (Let's Talk) - make it a bit bolder
+
+Work Log:
+- Screenshot pulled from CDN (upload dir was empty); arrow tip lands on the ArrowUpRight between theme dial and menu
+- navbar.tsx: strokeWidth 2 -> 2.5 (size stays 24px mobile / 20px desktop)
+- Build + deploy (v fdaad506) + zone purge_everything
+- Verified live: chunk 20de688946c4d3f0.js contains strokeWidth 2.5
+
+Stage Summary:
+- Jump arrow reads noticeably bolder in the pill; nothing else touched
