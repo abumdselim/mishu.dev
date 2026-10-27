@@ -38,9 +38,9 @@ export const metadata: Metadata = {
     "Portfolio",
   ],
   authors: [{ name: "Mishu" }],
-  icons: {
-    icon: "/favicon.svg",
-  },
+  // Favicon = the pill's avatar (same identity everywhere). Generated as
+  // app/icon.png (circular), app/favicon.ico (16/32/48) and app/apple-icon.png
+  // — Next's file conventions emit the <link> tags automatically.
   openGraph: {
     title: "Mishu — Software Engineer & Entrepreneur",
     description:
