@@ -80,8 +80,8 @@
   --sidebar-ring: oklch(0.7 0 0);
   --pattern-color: color-mix(in oklab, var(--foreground) 11%, transparent);
   --tick-color: color-mix(in oklab, var(--foreground) 30%, transparent);
-  /* Signature accent — deep maroon for the hero alias ("Pied Crested Cuckoo") */
-  --maroon: oklch(0.46 0.155 25);
+  /* Signature accent — vivid pure red for the hero alias ("Pied Crested Cuckoo") */
+  --maroon: oklch(0.55 0.25 27);
 }
 
 .dark {
@@ -118,8 +118,8 @@
   --sidebar-ring: oklch(0.55 0 0);
   --pattern-color: color-mix(in oklab, var(--foreground) 14%, transparent);
   --tick-color: color-mix(in oklab, var(--foreground) 32%, transparent);
-  /* Brighter maroon so it keeps its glow on the near-black canvas */
-  --maroon: oklch(0.7 0.155 25);
+  /* Bright pure red so it glows on the near-black canvas */
+  --maroon: oklch(0.66 0.26 27);
 }
 
 @layer base {
