@@ -32,7 +32,14 @@ function IdentityBar({
           onNavigate?.();
           // On home itself a plain "/" click never fires navigation — glide to top manually.
           if (window.location.pathname === "/") {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            const glide = () => window.scrollTo({ top: 0, behavior: "smooth" });
+            // If the menu scroll-lock is pinning the page (overlay pill), glide
+            // right after it releases; otherwise glide immediately.
+            if (document.body.style.position === "fixed") {
+              window.setTimeout(glide, 100);
+            } else {
+              glide();
+            }
           }
         }}
         aria-label={`${profile.name} — home`}
@@ -160,10 +167,36 @@ export function Navbar() {
   const [open, setOpen] = React.useState(false);
   const compactName = useCompactName();
 
+  /* Scroll lock that freezes the page exactly where it is (iOS-safe).
+     Plain body overflow:hidden lets iOS Safari reset/clamp the scroll and lets
+     touches scroll the page behind the overlay — so the hero "jumps" when the
+     menu closes. Pinning body with top:-scrollY freezes it pixel-perfect and
+     unlock restores the exact position instantly (bypassing the global
+     scroll-behavior: smooth). */
   React.useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const body = document.body;
+    const html = document.documentElement;
+    const scrollY = window.scrollY;
+    const prev = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+    };
+    body.style.position = "fixed";
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.top = `-${scrollY}px`;
     return () => {
-      document.body.style.overflow = "";
+      body.style.position = prev.position;
+      body.style.top = prev.top;
+      body.style.left = prev.left;
+      body.style.right = prev.right;
+      const prevBehavior = html.style.scrollBehavior;
+      html.style.scrollBehavior = "auto";
+      window.scrollTo(0, scrollY);
+      html.style.scrollBehavior = prevBehavior;
     };
   }, [open]);
 
@@ -218,8 +251,10 @@ export function Navbar() {
             aria-modal="true"
             aria-label="Site menu"
           >
-            {/* Overlay header — same combined pill, X replaces the menu icon */}
-            <div className="flex h-16 shrink-0 items-center justify-center px-5 md:px-8">
+            {/* Overlay header — same combined pill, X replaces the menu icon.
+                Geometry mirrors the floating header exactly (same top padding,
+                same px-4) so the pill never shifts when the menu opens/closes. */}
+            <div className="flex shrink-0 justify-center px-4 pt-[max(0.625rem,env(safe-area-inset-top))] md:pt-4">
               <IdentityBar
                 onNavigate={() => setOpen(false)}
                 compactName={compactName}
