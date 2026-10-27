@@ -133,8 +133,9 @@ export function Navbar() {
 
   return (
     <>
-      {/* Floating pill — die-hard fixed in place, identical at every scroll position */}
-      <header className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+      {/* Floating pill — die-hard fixed in place, identical at every scroll position.
+          Mobile sits closer to the notch (10px, safe-area aware); desktop keeps 16px. */}
+      <header className="pointer-events-none fixed inset-x-0 top-[max(0.625rem,env(safe-area-inset-top))] z-50 flex justify-center px-4 md:top-4">
         <motion.div
           initial={{ y: -72, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
