@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Mail, Menu, X } from "lucide-react";
 import { navItems, profile } from "@/lib/portfolio-data";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { EASE } from "./reveal";
@@ -53,6 +53,16 @@ function IdentityBar({
       <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" />
       <ThemeToggle bare className="mx-0.5" />
       <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" />
+      {/* Contact segment — icon-only on mobile, dark chip with label on desktop */}
+      <Link
+        href="/#contact"
+        aria-label="Contact"
+        className="mx-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 hover:bg-foreground hover:text-background md:h-8 md:w-auto md:gap-1.5 md:bg-foreground md:px-3 md:text-background md:hover:opacity-85"
+      >
+        <Mail className="size-[18px] md:size-4" strokeWidth={1.8} />
+        <span className="hidden text-xs font-medium md:inline">Contact</span>
+      </Link>
+      <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" />
       {action}
     </div>
   );
@@ -67,10 +77,16 @@ export function Navbar() {
   const [compact, setCompact] = React.useState(false);
 
   React.useEffect(() => {
-    const onScroll = () => setCompact(window.scrollY > 80);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    // Name collapses only on mobile (< md); desktop always shows the name
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setCompact(mq.matches && window.scrollY > 80);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    mq.addEventListener("change", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      mq.removeEventListener("change", update);
+    };
   }, []);
 
   React.useEffect(() => {
