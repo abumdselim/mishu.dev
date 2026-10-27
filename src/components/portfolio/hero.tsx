@@ -13,11 +13,14 @@ function Typewriter({
   startDelay,
   speed = 45,
   className,
+  highlightFrom,
 }: {
   text: string;
   startDelay: number;
   speed?: number;
   className?: string;
+  /** Characters from this index on render in the signature maroon. */
+  highlightFrom?: number;
 }) {
   const [count, setCount] = React.useState(0);
 
@@ -37,9 +40,16 @@ function Typewriter({
     };
   }, [text, startDelay, speed]);
 
+  const maroonStart = highlightFrom ?? text.length;
+
   return (
     <span className={"block " + (className ?? "")} aria-hidden="true">
-      {text.slice(0, count)}
+      <span>{text.slice(0, Math.min(count, maroonStart))}</span>
+      {maroonStart < text.length ? (
+        <span className="text-maroon">
+          {text.slice(maroonStart, Math.max(count, maroonStart))}
+        </span>
+      ) : null}
       <motion.span
         animate={{ opacity: [1, 1, 0, 0] }}
         transition={{ duration: 1, repeat: Infinity, times: [0, 0.5, 0.5, 1] }}
@@ -90,6 +100,8 @@ export function Hero() {
               <Typewriter
                 text={heroIntro.aliasLines[1]}
                 startDelay={600 + heroIntro.aliasLines[0].length * 45 + 250}
+                // "Pied Crested Cuckoo" — everything after "Or a " sings in maroon
+                highlightFrom={5}
               />
             </h1>
 
