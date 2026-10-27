@@ -212,8 +212,9 @@ export function Navbar() {
   return (
     <>
       {/* Floating pill — die-hard fixed in place, identical at every scroll position.
-          Mobile sits closer to the notch (10px, safe-area aware); desktop keeps 16px. */}
-      <header className="pointer-events-none fixed inset-x-0 top-[max(0.625rem,env(safe-area-inset-top))] z-50 flex justify-center px-4 md:top-4">
+          Mobile sits closer to the notch (10px, safe-area aware); desktop keeps 24px
+          — the 8-pt-grid sweet spot for floating navs (16px hugged the browser chrome). */}
+      <header className="pointer-events-none fixed inset-x-0 top-[max(0.625rem,env(safe-area-inset-top))] z-50 flex justify-center px-4 md:top-6">
         <motion.div
           initial={{ y: -72, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -254,7 +255,7 @@ export function Navbar() {
             {/* Overlay header — same combined pill, X replaces the menu icon.
                 Geometry mirrors the floating header exactly (same top padding,
                 same px-4) so the pill never shifts when the menu opens/closes. */}
-            <div className="flex shrink-0 justify-center px-4 pt-[max(0.625rem,env(safe-area-inset-top))] md:pt-4">
+            <div className="flex shrink-0 justify-center px-4 pt-[max(0.625rem,env(safe-area-inset-top))] md:pt-6">
               <IdentityBar
                 onNavigate={() => setOpen(false)}
                 compactName={compactName}
