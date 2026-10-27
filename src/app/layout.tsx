@@ -38,9 +38,15 @@ export const metadata: Metadata = {
     "Portfolio",
   ],
   authors: [{ name: "Mishu" }],
-  // Favicon = the pill's avatar (same identity everywhere). Generated as
-  // app/icon.png (circular), app/favicon.ico (16/32/48) and app/apple-icon.png
-  // — Next's file conventions emit the <link> tags automatically.
+  // Favicon = the pill's avatar (same identity everywhere). /favicon.ico is
+  // linked by the app-dir file convention; the crisp PNG + the apple-touch icon
+  // are listed explicitly — the apple icon lives under /icons/ because a zone
+  // route (mishu.dev/app* -> mishu-app-worker) hijacks every path starting with
+  // "app", /apple-icon.png included.
+  icons: {
+    icon: [{ url: "/icon.png", sizes: "256x256", type: "image/png" }],
+    apple: "/icons/apple-touch-icon.png",
+  },
   openGraph: {
     title: "Mishu — Software Engineer & Entrepreneur",
     description:
