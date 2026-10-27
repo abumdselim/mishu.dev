@@ -3,17 +3,18 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navItems, pillSocials, profile } from "@/lib/portfolio-data";
 import { TechIcon } from "@/components/icons/tech-icon";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { EASE } from "./reveal";
 
-/* One shared combined-capsule recipe:
-   [avatar+name | socials (desktop) | theme | Let's Talk | action]
-   Avatar links home; the name tucks away on scroll (mobile only).
-   The pill is die-hard fixed on every device. */
+/* One shared identity row: [avatar+name | socials (desktop) | theme | Let's Talk | action].
+   Layout-only — the visual capsule (border/bg/shadow/radius/width) lives on the
+   morphing shell in <Navbar/>. justify-between is a no-op at rest (zero free
+   space → the pill renders exactly like the old inline-flex) and spreads the
+   controls fluidly as the capsule grows into the menu panel. */
 function IdentityBar({
   action,
   onNavigate,
@@ -24,7 +25,7 @@ function IdentityBar({
   compactName?: boolean;
 }) {
   return (
-    <div className="inline-flex h-12 items-center rounded-full border border-border bg-background/80 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_-6px_rgba(0,0,0,0.12),0_20px_48px_-12px_rgba(0,0,0,0.14)] backdrop-blur-xl backdrop-saturate-150 md:h-16 dark:border-white/60 dark:bg-background/70 dark:shadow-[0_1px_2px_rgba(0,0,0,0.6),0_12px_32px_-8px_rgba(0,0,0,0.55)]">
+    <div className="flex h-12 w-full items-center justify-between md:h-16">
       {/* Identity — click goes home, nothing else; image cannot be saved/dragged */}
       <Link
         href="/"
@@ -33,7 +34,7 @@ function IdentityBar({
           // On home itself a plain "/" click never fires navigation — glide to top manually.
           if (window.location.pathname === "/") {
             const glide = () => window.scrollTo({ top: 0, behavior: "smooth" });
-            // If the menu scroll-lock is pinning the page (overlay pill), glide
+            // If the menu scroll-lock is pinning the page (menu open), glide
             // right after it releases; otherwise glide immediately.
             if (document.body.style.position === "fixed") {
               window.setTimeout(glide, 100);
@@ -167,6 +168,51 @@ export function Navbar() {
   const [open, setOpen] = React.useState(false);
   const compactName = useCompactName();
 
+  /* ---- Morphing-capsule bookkeeping ----
+     The shell is `w-fit` at rest (so the name-tuck on scroll can still shrink
+     it naturally). Width is taken over by framer ONLY while morphing/open and
+     released again once the close animation lands — resting pill is always
+     pure CSS, animations are pure framer, and nothing ever snaps. */
+  const shellRef = React.useRef<HTMLDivElement>(null);
+  const closedWRef = React.useRef(0);
+  const [panelW, setPanelW] = React.useState(0);
+  const [morph, setMorph] = React.useState<{ from: number } | null>(null);
+
+  const openMenu = () => {
+    const el = shellRef.current;
+    const from = el ? el.offsetWidth : 0;
+    closedWRef.current = from;
+    const vw = window.innerWidth;
+    setPanelW(Math.min(vw - 32, vw >= 768 ? 680 : 560));
+    setMorph({ from });
+    setOpen(true);
+  };
+
+  const closeMenu = React.useCallback(() => {
+    setMorph({ from: closedWRef.current });
+    setOpen(false);
+  }, []);
+
+  /* Track the resting pill width (fonts swapping can change it) */
+  React.useEffect(() => {
+    const el = shellRef.current;
+    if (el && !open && !morph) closedWRef.current = el.offsetWidth;
+    if (document.fonts?.ready) {
+      document.fonts.ready
+        .then(() => {
+          const el2 = shellRef.current;
+          if (el2 && !open && !morph) closedWRef.current = el2.offsetWidth;
+        })
+        .catch(() => {});
+    }
+    const onResize = () => {
+      const el3 = shellRef.current;
+      if (el3 && !open && !morph) closedWRef.current = el3.offsetWidth;
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [open, morph]);
+
   /* Scroll lock that freezes the page exactly where it is (iOS-safe).
      Plain body overflow:hidden lets iOS Safari reset/clamp the scroll and lets
      touches scroll the page behind the overlay — so the hero "jumps" when the
@@ -203,14 +249,45 @@ export function Navbar() {
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") closeMenu();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, [open, closeMenu]);
+
+  /* Focus hand-off: into the close button on open, back to the menu button on close */
+  const menuBtnRef = React.useRef<HTMLButtonElement>(null);
+  const closeBtnRef = React.useRef<HTMLButtonElement>(null);
+  const wasOpen = React.useRef(false);
+  React.useEffect(() => {
+    if (open) {
+      wasOpen.current = true;
+      closeBtnRef.current?.focus({ preventScroll: true });
+    } else if (wasOpen.current) {
+      wasOpen.current = false;
+      menuBtnRef.current?.focus({ preventScroll: true });
+    }
   }, [open]);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
+      {/* Dim scrim behind the capsule — click anywhere outside closes */}
+      <AnimatePresence>
+        {open ? (
+          <motion.button
+            key="scrim"
+            type="button"
+            aria-label="Close menu"
+            onClick={closeMenu}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+            className="fixed inset-0 z-[45] cursor-default bg-black/20 backdrop-blur-[2px] dark:bg-black/45"
+          />
+        ) : null}
+      </AnimatePresence>
+
       {/* Floating pill — die-hard fixed in place, identical at every scroll position.
           Mobile: safe-area + 16px — the 8-pt-grid / HIG-standard edge margin, so the
           pill clears the notch with real breathing room; desktop keeps 24px. */}
@@ -221,106 +298,127 @@ export function Navbar() {
           transition={{ duration: 0.7, ease: EASE }}
           className="pointer-events-auto"
         >
-          <IdentityBar
-            compactName={compactName}
-            action={
-              <button
-                type="button"
-                onClick={() => setOpen(true)}
-                aria-label="Open menu"
-                aria-haspopup="dialog"
-                aria-expanded={open}
-                className={SEGMENT_BUTTON + " mr-1"}
-              >
-                <Menu className="size-6 md:size-[18px]" />
-              </button>
-            }
-          />
+          {/* THE MORPHING CAPSULE — the pill itself becomes the menu.
+              Width + corner radius animate between the resting pill and the
+              expanded panel; the row inside spreads (justify-between) as the
+              capsule grows, and the menu unfolds from under the same row —
+              one continuous surface, nothing cross-fades, nothing jumps. */}
+          <motion.div
+            ref={shellRef}
+            role={open ? "dialog" : undefined}
+            aria-modal={open ? true : undefined}
+            aria-label={open ? "Site menu" : undefined}
+            initial={false}
+            animate={{
+              width: open ? panelW : morph ? morph.from : undefined,
+              borderRadius: open ? 28 : 999,
+            }}
+            transition={{ duration: 0.55, ease: EASE }}
+            onAnimationComplete={() => {
+              if (!open) {
+                const el = shellRef.current;
+                if (el) closedWRef.current = el.offsetWidth;
+                setMorph(null); // release width back to CSS w-fit
+              }
+            }}
+            style={{ maxWidth: "calc(100vw - 2rem)" }}
+            className="w-fit overflow-hidden border border-border bg-background/80 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_-6px_rgba(0,0,0,0.12),0_20px_48px_-12px_rgba(0,0,0,0.14)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/60 dark:bg-background/70 dark:shadow-[0_1px_2px_rgba(0,0,0,0.6),0_12px_32px_-8px_rgba(0,0,0,0.55)]"
+          >
+            <IdentityBar
+              compactName={compactName && !open}
+              onNavigate={closeMenu}
+              action={
+                <button
+                  ref={open ? closeBtnRef : menuBtnRef}
+                  type="button"
+                  onClick={open ? closeMenu : openMenu}
+                  aria-label={open ? "Close menu" : "Open menu"}
+                  aria-haspopup="dialog"
+                  aria-expanded={open}
+                  className={SEGMENT_BUTTON + " relative mr-1"}
+                >
+                  <AnimatePresence initial={false} mode="popLayout">
+                    <motion.span
+                      key={open ? "close" : "open"}
+                      initial={{ rotate: -90, opacity: 0 }}
+                      animate={{ rotate: 0, opacity: 1 }}
+                      exit={{ rotate: 90, opacity: 0 }}
+                      transition={{ duration: 0.18, ease: "easeOut" }}
+                      className="grid place-items-center"
+                    >
+                      {open ? (
+                        <X className="size-6 md:size-[18px]" />
+                      ) : (
+                        <Menu className="size-6 md:size-[18px]" />
+                      )}
+                    </motion.span>
+                  </AnimatePresence>
+                </button>
+              }
+            />
+
+            {/* Menu unfolds from under the pill row */}
+            <AnimatePresence initial={false}>
+              {open ? (
+                <motion.div
+                  key="panel"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.45, ease: EASE }}
+                  className="overflow-hidden"
+                >
+                  <nav
+                    aria-label="Site"
+                    className="max-h-[calc(100svh-8rem)] overflow-y-auto px-4 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  >
+                    {navItems.map((item, i) => (
+                      <motion.div
+                        key={item.href}
+                        initial={{ opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, delay: 0.16 + i * 0.05, ease: EASE }}
+                      >
+                        <Link
+                          href={item.href}
+                          onClick={closeMenu}
+                          className="group flex items-baseline gap-4 border-b border-border px-2 py-3.5 transition-opacity active:opacity-60 last:border-b-0"
+                        >
+                          <span className="font-mono text-xs text-muted-foreground">
+                            0{i + 1}
+                          </span>
+                          <span className="font-display text-2xl font-medium leading-[1.1] tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 md:text-3xl">
+                            {item.label}
+                          </span>
+                        </Link>
+                      </motion.div>
+                    ))}
+                    <motion.div
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: 0.35,
+                        delay: 0.16 + navItems.length * 0.05,
+                        ease: EASE,
+                      }}
+                      className="pt-3"
+                    >
+                      <Link
+                        href="/#contact"
+                        onClick={closeMenu}
+                        className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background transition-opacity duration-300 hover:opacity-85 active:opacity-80"
+                      >
+                        Let’s Talk
+                        <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                      </Link>
+                    </motion.div>
+                  </nav>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </motion.div>
         </motion.div>
       </header>
-
-      {/* ------------------- Fullscreen menu (all devices) ------------------ */}
-      <AnimatePresence>
-        {open ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="fixed inset-0 z-[70] flex flex-col bg-background"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Site menu"
-          >
-            {/* Overlay header — same combined pill, X replaces the menu icon.
-                Geometry mirrors the floating header exactly (same top padding,
-                same px-4) so the pill never shifts when the menu opens/closes. */}
-            <div className="flex shrink-0 justify-center px-4 pt-[calc(env(safe-area-inset-top,0px)_+_1rem)] md:pt-6">
-              <IdentityBar
-                onNavigate={() => setOpen(false)}
-                compactName={compactName}
-                action={
-                  <button
-                    type="button"
-                    onClick={() => setOpen(false)}
-                    aria-label="Close menu"
-                    className={SEGMENT_BUTTON + " mr-1"}
-                  >
-                    <X className="size-6 md:size-[18px]" />
-                  </button>
-                }
-              />
-            </div>
-
-            <nav
-              aria-label="Site"
-              className="mx-auto flex w-full max-w-xl flex-1 flex-col overflow-y-auto px-8 py-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:max-w-3xl md:py-8 lg:max-w-4xl"
-            >
-              {/* my-auto = safe centering: centers when it fits, scrolls from the
-                  top when it doesn't (justify-center would clip both ends) */}
-              <div className="my-auto">
-                {navItems.map((item, i) => (
-                  <motion.div
-                    key={item.href}
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.32, delay: 0.03 + i * 0.03, ease: EASE }}
-                  >
-                    <Link
-                      href={item.href}
-                      onClick={() => setOpen(false)}
-                      className="group flex items-baseline gap-4 border-b border-border py-4 transition-opacity active:opacity-60 md:py-[min(18px,2vh)]"
-                    >
-                      <span className="font-mono text-xs text-muted-foreground">
-                        0{i + 1}
-                      </span>
-                      <span className="font-display text-3xl font-medium leading-[1.1] tracking-tight transition-transform duration-300 group-hover:translate-x-2 md:text-[min(44px,5.2vh)]">
-                        {item.label}
-                      </span>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
-            </nav>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.3, delay: 0.12, ease: EASE }}
-              className="mx-auto flex w-full max-w-xl shrink-0 px-8 pb-8 md:max-w-3xl lg:max-w-4xl"
-            >
-              <Link
-                href="/#contact"
-                onClick={() => setOpen(false)}
-                className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium transition-colors duration-300 hover:bg-foreground hover:text-background active:opacity-70"
-              >
-                Let’s Talk
-                <ArrowUpRight className="size-4" />
-              </Link>
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </>
+    </MotionConfig>
   );
 }
