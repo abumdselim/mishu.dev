@@ -114,7 +114,7 @@ function IdentityBar({
         aria-label="Let’s Talk"
         className="mx-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background md:h-12 md:w-auto md:gap-2 md:px-3.5"
       >
-        <ArrowUpRight className="size-5" strokeWidth={2} />
+        <ArrowUpRight className="size-6 md:size-5" strokeWidth={2} />
         <span className="hidden text-sm font-medium md:text-[15px] md:inline">Let’s Talk</span>
       </Link>
 
@@ -212,9 +212,9 @@ export function Navbar() {
   return (
     <>
       {/* Floating pill — die-hard fixed in place, identical at every scroll position.
-          Mobile sits closer to the notch (10px, safe-area aware); desktop keeps 24px
-          — the 8-pt-grid sweet spot for floating navs (16px hugged the browser chrome). */}
-      <header className="pointer-events-none fixed inset-x-0 top-[max(0.625rem,env(safe-area-inset-top))] z-50 flex justify-center px-4 md:top-6">
+          Mobile: safe-area + 16px — the 8-pt-grid / HIG-standard edge margin, so the
+          pill clears the notch with real breathing room; desktop keeps 24px. */}
+      <header className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)_+_1rem)] z-50 flex justify-center px-4 md:top-6">
         <motion.div
           initial={{ y: -72, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -232,7 +232,7 @@ export function Navbar() {
                 aria-expanded={open}
                 className={SEGMENT_BUTTON + " mr-1"}
               >
-                <Menu className="size-5 md:size-[18px]" />
+                <Menu className="size-6 md:size-[18px]" />
               </button>
             }
           />
@@ -255,7 +255,7 @@ export function Navbar() {
             {/* Overlay header — same combined pill, X replaces the menu icon.
                 Geometry mirrors the floating header exactly (same top padding,
                 same px-4) so the pill never shifts when the menu opens/closes. */}
-            <div className="flex shrink-0 justify-center px-4 pt-[max(0.625rem,env(safe-area-inset-top))] md:pt-6">
+            <div className="flex shrink-0 justify-center px-4 pt-[calc(env(safe-area-inset-top,0px)_+_1rem)] md:pt-6">
               <IdentityBar
                 onNavigate={() => setOpen(false)}
                 compactName={compactName}
@@ -266,7 +266,7 @@ export function Navbar() {
                     aria-label="Close menu"
                     className={SEGMENT_BUTTON + " mr-1"}
                   >
-                    <X className="size-5 md:size-[18px]" />
+                    <X className="size-6 md:size-[18px]" />
                   </button>
                 }
               />

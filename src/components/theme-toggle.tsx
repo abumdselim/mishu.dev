@@ -10,8 +10,8 @@ function ContrastIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      width={20}
-      height={20}
+      width={24}
+      height={24}
       aria-hidden="true"
       className={"shrink-0 " + (className ?? "")}
     >
@@ -53,7 +53,7 @@ export function ThemeToggle({
         (className ?? "")
       }
     >
-      <ContrastIcon className="size-5 md:size-6 transition-transform duration-500 group-hover:rotate-180" />
+      <ContrastIcon className="size-6 transition-transform duration-500 group-hover:rotate-180" />
     </button>
   );
 }
