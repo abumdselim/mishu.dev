@@ -1,5 +1,4 @@
 import { Navbar } from "@/components/portfolio/navbar";
-import { ScrollProgress } from "@/components/portfolio/scroll-progress";
 import { SideRail } from "@/components/portfolio/side-rail";
 import { Hero } from "@/components/portfolio/hero";
 import { Marquee } from "@/components/portfolio/marquee";
@@ -16,7 +15,6 @@ import { Footer } from "@/components/portfolio/footer";
 export default function Home() {
   return (
     <div id="top" className="flex min-h-svh flex-col">
-      <ScrollProgress />
       <Navbar />
       <SideRail />
       <main className="flex-1">

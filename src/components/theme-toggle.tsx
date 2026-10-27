@@ -46,8 +46,8 @@ export function ThemeToggle({
       aria-label="Toggle color theme"
       className={
         (bare
-          ? "group inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background "
-          : "group inline-flex size-11 items-center justify-center rounded-full border border-border bg-background/70 shadow-sm transition-colors duration-300 hover:bg-foreground hover:text-background ") +
+          ? "group inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background "
+          : "group inline-flex size-11 items-center justify-center rounded-full border border-border bg-background shadow-sm transition-colors duration-300 hover:bg-foreground hover:text-background dark:border-white/60 ") +
         (className ?? "")
       }
     >

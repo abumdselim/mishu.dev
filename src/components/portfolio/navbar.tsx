@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Mail, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, Send, X } from "lucide-react";
 import { navItems, profile } from "@/lib/portfolio-data";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { EASE } from "./reveal";
@@ -18,7 +18,7 @@ function IdentityBar({
   compact?: boolean;
 }) {
   return (
-    <div className="inline-flex h-11 items-center rounded-full border border-border bg-background/70 shadow-sm backdrop-blur-md">
+    <div className="inline-flex h-12 items-center rounded-full border border-border bg-background shadow-sm dark:border-white/60">
       <Link
         href="/#top"
         aria-label={`${profile.name} — back to top`}
@@ -33,7 +33,7 @@ function IdentityBar({
           width={72}
           height={72}
           priority
-          className="size-9 shrink-0 rounded-full object-cover ring-1 ring-border dark:ring-foreground/40"
+          className="size-10 shrink-0 rounded-full object-cover ring-1 ring-border dark:ring-white/60"
         />
         <motion.span
           initial={false}
@@ -50,19 +50,19 @@ function IdentityBar({
           </span>
         </motion.span>
       </Link>
-      <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" />
+      <span aria-hidden="true" className="h-6 w-px shrink-0 bg-border dark:bg-white/60" />
       <ThemeToggle bare className="mx-0.5" />
-      <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" />
+      <span aria-hidden="true" className="h-6 w-px shrink-0 bg-border dark:bg-white/60" />
       {/* Contact segment — icon-only on mobile, dark chip with label on desktop */}
       <Link
         href="/#contact"
         aria-label="Contact"
-        className="mx-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 hover:bg-foreground hover:text-background md:h-8 md:w-auto md:gap-1.5 md:bg-foreground md:px-3 md:text-background md:hover:opacity-85"
+        className="mx-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-all duration-300 hover:bg-foreground hover:text-background md:h-9 md:w-auto md:gap-1.5 md:bg-foreground md:px-3.5 md:text-background md:hover:opacity-85"
       >
-        <Mail className="size-[18px] md:size-4" strokeWidth={1.8} />
+        <Send className="size-[18px] md:size-4" strokeWidth={1.8} />
         <span className="hidden text-xs font-medium md:inline">Contact</span>
       </Link>
-      <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" />
+      <span aria-hidden="true" className="h-6 w-px shrink-0 bg-border dark:bg-white/60" />
       {action}
     </div>
   );
@@ -70,7 +70,7 @@ function IdentityBar({
 
 /* Circular inner-segment button (hover inverts) */
 const SEGMENT_BUTTON =
-  "inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background";
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background";
 
 export function Navbar() {
   const [open, setOpen] = React.useState(false);

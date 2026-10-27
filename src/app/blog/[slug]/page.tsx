@@ -5,7 +5,6 @@ import { ArrowUpRight } from "lucide-react";
 import { posts, getAdjacentPosts } from "@/lib/blog-posts";
 import { profile } from "@/lib/portfolio-data";
 import { Navbar } from "@/components/portfolio/navbar";
-import { ScrollProgress } from "@/components/portfolio/scroll-progress";
 import { Footer } from "@/components/portfolio/footer";
 import { Reveal } from "@/components/portfolio/reveal";
 import { Corners } from "@/components/portfolio/corners";
@@ -51,7 +50,6 @@ export default async function BlogPostPage({
 
   return (
     <div className="flex min-h-svh flex-col">
-      <ScrollProgress />
       <Navbar />
 
       <main className="flex-1 pt-16">
