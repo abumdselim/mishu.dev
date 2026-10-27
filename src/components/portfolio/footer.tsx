@@ -5,31 +5,6 @@ import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import { heroIntro, navItems, profile } from "@/lib/portfolio-data";
 
-function LocalClock() {
-  const [time, setTime] = React.useState<string | null>(null);
-
-  React.useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
-      timeZone: profile.timezoneName,
-    });
-    const tick = () => setTime(fmt.format(new Date()));
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  return (
-    <span className="inline-flex items-center gap-2.5">
-      <span className="animate-tick size-1.5 rounded-full bg-foreground" aria-hidden="true" />
-      Chittagong — {time ?? "--:--:--"} {profile.timezone}
-    </span>
-  );
-}
-
 export function Footer() {
   const toTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -66,7 +41,6 @@ export function Footer() {
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/80">
             © {new Date().getFullYear()} {profile.name}
           </p>
-          <LocalClock />
           <div className="flex items-center gap-5">
             <p className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/60 lg:block">
               Next.js · Tailwind · Framer Motion

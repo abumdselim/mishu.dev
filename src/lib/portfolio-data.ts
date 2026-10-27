@@ -100,6 +100,14 @@ export const socials: SocialLink[] = [
   { label: "Office", handle: profile.officeEmail, href: `mailto:${profile.officeEmail}`, icon: "mail" },
 ];
 
+/* Links rendered as icons inside the floating pill — desktop only.
+   Edit the href values here and the pill updates together. */
+export const pillSocials: SocialLink[] = [
+  { label: "GitHub", handle: "@abumdselim", href: "https://github.com/abumdselim", icon: "github" },
+  { label: "LinkedIn", handle: "in/selimabumd", href: "https://linkedin.com/in/selimabumd", icon: "linkedin" },
+  { label: "Instagram", handle: "@mishu.exists", href: "https://instagram.com/mishu.exists", icon: "instagram" },
+];
+
 export const navItems: NavItem[] = [
   { label: "Index", href: "/#top" },
   { label: "About", href: "/#about" },
