@@ -3,7 +3,9 @@
 import * as React from "react";
 import { useTheme } from "next-themes";
 
-/* Custom contrast-dial icon — half inked circle, unique to this system */
+/* Custom contrast-dial icon — half inked circle, unique to this system.
+   Glyph fills the 24-unit viewBox (r=10.5) like simple-icons marks, so at 24px
+   it reads exactly the same size as the GitHub/LinkedIn/Instagram glyphs. */
 function ContrastIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -11,18 +13,18 @@ function ContrastIcon({ className }: { className?: string }) {
       width={18}
       height={18}
       aria-hidden="true"
-      className={className}
+      className={"shrink-0 " + (className ?? "")}
     >
       <circle
         cx="12"
         cy="12"
-        r="8.25"
+        r="10.5"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.8"
       />
       <path
-        d="M12 3.75 A8.25 8.25 0 0 1 12 20.25 Z"
+        d="M12 1.5 A10.5 10.5 0 0 1 12 22.5 Z"
         fill="currentColor"
         stroke="none"
       />
@@ -51,7 +53,7 @@ export function ThemeToggle({
         (className ?? "")
       }
     >
-      <ContrastIcon className="transition-transform duration-500 group-hover:rotate-180" />
+      <ContrastIcon className="size-[18px] md:size-6 transition-transform duration-500 group-hover:rotate-180" />
     </button>
   );
 }
