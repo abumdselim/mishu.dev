@@ -25,9 +25,9 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mishu",
+  title: "Mishu | A Wanderer",
   description:
-    "The engineering ledger of Mishu (Abu Md Selim) — software engineer and entrepreneur building digital products and the ventures behind them. Selected work, ventures, writing and field notes from Chittagong.",
+    "The engineering ledger of Mishu (Abu Md Selim) — software engineer and entrepreneur building digital products and the ventures behind them. Ventures, writing and field notes from Chittagong.",
   keywords: [
     "Mishu",
     "Abu Md Selim",
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     apple: "/icons/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Mishu",
+    title: "Mishu | A Wanderer",
     description:
       "I build digital products and the ventures behind them. Work, ventures, engineering notes and essays.",
     siteName: "Mishu",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Mishu",
+    title: "Mishu | A Wanderer",
     description:
       "I build digital products and the ventures behind them. Work, ventures, engineering notes and essays.",
   },

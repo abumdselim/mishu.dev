@@ -8,10 +8,30 @@ import { SectionHeading } from "./section-heading";
 import { Reveal, EASE } from "./reveal";
 import { TechIcon, techIconTitle } from "@/components/icons/tech-icon";
 
+/* Role/company column width: the 12-col ledger minus the columns that
+   at least one entry actually populates (entry toggle always takes 1). */
+const ROLE_COL_SPAN: Record<number, string> = {
+  0: "lg:col-span-11",
+  1: "lg:col-span-10",
+  2: "lg:col-span-9",
+  3: "lg:col-span-8",
+  4: "lg:col-span-7",
+  5: "lg:col-span-6",
+  6: "lg:col-span-5",
+  7: "lg:col-span-4",
+};
+
 export function Experience() {
   const [openKey, setOpenKey] = React.useState<string | null>(
-    experience[0].company
+    experience[0]?.company ?? null
   );
+
+  const hasPeriod = experience.some((e) => e.period !== "" || e.years !== "");
+  const hasStack = experience.some((e) => e.stack.length > 0);
+  const hasLocation = experience.some((e) => e.location !== "");
+  const occupied =
+    (hasPeriod ? 2 : 0) + (hasStack ? 4 : 0) + (hasLocation ? 1 : 0);
+  const roleColSpan = ROLE_COL_SPAN[occupied] ?? "lg:col-span-4";
 
   return (
     <section
@@ -23,7 +43,7 @@ export function Experience() {
         <SectionHeading
           index="02"
           eyebrow="Experience"
-          meta="2015 — Present"
+          meta="Roles on record"
           title={
             <>
               The employment
@@ -37,10 +57,10 @@ export function Experience() {
         {/* Column header (desktop) */}
         <Reveal>
           <div className="hidden grid-cols-12 gap-4 border-b border-foreground/25 pb-3 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground/80 lg:grid">
-            <span className="col-span-2">Period</span>
-            <span className="col-span-4">Role / Company</span>
-            <span className="col-span-4">Stack</span>
-            <span className="col-span-1">Base</span>
+            {hasPeriod ? <span className="col-span-2">Period</span> : null}
+            <span className={roleColSpan}>Role / Company</span>
+            {hasStack ? <span className="col-span-4">Stack</span> : null}
+            {hasLocation ? <span className="col-span-1">Base</span> : null}
             <span className="col-span-1 text-right">Entry</span>
           </div>
         </Reveal>
@@ -49,6 +69,7 @@ export function Experience() {
           {experience.map((item, i) => {
             const key = item.company;
             const open = openKey === key;
+            const showHighlights = item.highlights.length > 0;
             return (
               <Reveal key={key} delay={i * 0.04}>
                 <div
@@ -64,32 +85,43 @@ export function Experience() {
                     aria-expanded={open}
                     className="grid w-full cursor-pointer grid-cols-2 items-baseline gap-x-4 gap-y-2 py-6 text-left lg:grid-cols-12"
                   >
-                    <span className="font-mono text-[13px] text-muted-foreground transition-colors group-hover:text-foreground lg:col-span-2">
-                      <span className="hidden lg:inline">{item.period}</span>
-                      <span className="lg:hidden">{item.years}</span>
-                    </span>
-                    <span className="order-first col-span-2 lg:order-none lg:col-span-4">
+                    {hasPeriod ? (
+                      <span className="font-mono text-[13px] text-muted-foreground transition-colors group-hover:text-foreground lg:col-span-2">
+                        <span className="hidden lg:inline">{item.period}</span>
+                        <span className="lg:hidden">{item.years}</span>
+                      </span>
+                    ) : null}
+                    <span
+                      className={
+                        "order-first col-span-2 lg:order-none " + roleColSpan
+                      }
+                    >
                       <span className="block font-display text-xl font-semibold tracking-tight md:text-2xl">
                         {item.role}
                       </span>
                       <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
-                        @ {item.company} · {item.type}
+                        @ {item.company}
+                        {item.type ? ` · ${item.type}` : ""}
                       </span>
                     </span>
-                    <span className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 lg:col-span-4">
-                      {item.stack.map((slug) => (
-                        <span
-                          key={slug}
-                          title={techIconTitle(slug)}
-                          className="text-muted-foreground transition-colors duration-300 hover:text-foreground"
-                        >
-                          <TechIcon slug={slug} size={14} />
-                        </span>
-                      ))}
-                    </span>
-                    <span className="text-right font-mono text-[11px] text-muted-foreground lg:col-span-1 lg:text-left">
-                      {item.location}
-                    </span>
+                    {hasStack ? (
+                      <span className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 lg:col-span-4">
+                        {item.stack.map((slug) => (
+                          <span
+                            key={slug}
+                            title={techIconTitle(slug)}
+                            className="text-muted-foreground transition-colors duration-300 hover:text-foreground"
+                          >
+                            <TechIcon slug={slug} size={14} />
+                          </span>
+                        ))}
+                      </span>
+                    ) : null}
+                    {hasLocation ? (
+                      <span className="text-right font-mono text-[11px] text-muted-foreground lg:col-span-1 lg:text-left">
+                        {item.location}
+                      </span>
+                    ) : null}
                     <span className="col-span-2 flex justify-end lg:col-span-1">
                       <span
                         aria-hidden="true"
@@ -117,23 +149,30 @@ export function Experience() {
                         className="overflow-hidden"
                       >
                         <div className="grid gap-6 border-t border-border/70 pb-8 pt-6 lg:grid-cols-12">
-                          <p className="text-[15px] leading-relaxed text-foreground/85 lg:col-span-5 lg:col-start-3">
-                            {item.summary}
+                          <p
+                            className={
+                              "text-[15px] leading-relaxed text-foreground/85 lg:col-span-7 " +
+                              (hasPeriod ? "lg:col-start-3" : "lg:col-start-1")
+                            }
+                          >
+                            {item.summary || "—"}
                           </p>
-                          <ul className="flex flex-col gap-2.5 lg:col-span-5">
-                            {item.highlights.map((h) => (
-                              <li
-                                key={h}
-                                className="flex items-start gap-3 text-[14px] leading-relaxed text-muted-foreground"
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className="mt-[0.55em] h-px w-4 shrink-0 bg-foreground/50"
-                                />
-                                {h}
-                              </li>
-                            ))}
-                          </ul>
+                          {showHighlights ? (
+                            <ul className="flex flex-col gap-2.5 lg:col-span-5">
+                              {item.highlights.map((h) => (
+                                <li
+                                  key={h}
+                                  className="flex items-start gap-3 text-[14px] leading-relaxed text-muted-foreground"
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className="mt-[0.55em] h-px w-4 shrink-0 bg-foreground/50"
+                                  />
+                                  {h}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
                         </div>
                       </motion.div>
                     ) : null}

@@ -175,7 +175,7 @@ export function Hero() {
             >
               <motion.div whileTap={{ scale: 0.97 }}>
                 <Link
-                  href="/#work"
+                  href="/#ventures"
                   className="group inline-flex items-center gap-2 rounded-full bg-foreground px-7 py-3.5 text-sm font-medium text-background transition-opacity duration-300 hover:opacity-85"
                 >
                   Explore the work

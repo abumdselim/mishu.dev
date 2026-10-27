@@ -43,7 +43,7 @@ export const posts: Post[] = [
       },
       {
         type: "p",
-        text: "When we launched LoopCart, the checkout product that eventually got acquired, our first version had exactly one flow: a mobile wallet payment and a cash-on-delivery toggle. No analytics, no admin panel, no merchant dashboard — merchants tracked orders in WhatsApp. By every framework I had read, we had shipped too little. But the flow we did ship worked flawlessly for the exact customer we named, and that completeness — narrow but absolute — was the promise.",
+        text: "When we launched an early e-commerce product, the first version had exactly one flow: a mobile wallet payment and a cash-on-delivery toggle. No analytics, no admin panel, no merchant dashboard — merchants tracked orders in WhatsApp. By every framework I had read, we had shipped too little. But the flow we did ship worked flawlessly for the exact customer we named, and that completeness — narrow but absolute — was the promise.",
       },
       {
         type: "h2",
@@ -59,7 +59,7 @@ export const posts: Post[] = [
       },
       {
         type: "p",
-        text: "This reframing changes what you cut. With a promise mindset, you do not ask “can we ship without this?” — you ask “does the promise still hold without this?” At Intactic, the automation engine shipped without a single dashboard in month one; customers triggered runs through the API. The promise was reliable automation, not self-service configuration. The dashboard came later, funded by customers who had already bet on us.",
+        text: "This reframing changes what you cut. With a promise mindset, you do not ask “can we ship without this?” — you ask “does the promise still hold without this?” At Intactic, the first version of the automation engine shipped without a self-serve dashboard; customers triggered runs through the API. The promise was reliable automation, not self-service configuration. The dashboard came later, funded by customers who had already bet on us.",
       },
       {
         type: "h2",
@@ -87,7 +87,7 @@ export const posts: Post[] = [
     slug: "boring-architecture-exciting-products",
     title: "Boring Architecture, Exciting Products",
     excerpt:
-      "In praise of Postgres, cron jobs and monoliths: how deliberately dull infrastructure bought us three years of speed.",
+      "In praise of Postgres, cron jobs and monoliths: how deliberately dull infrastructure bought us years of speed.",
     date: "Jun 2025",
     isoDate: "2025-06-02",
     readTime: "8 min",
@@ -96,7 +96,7 @@ export const posts: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "There is a particular kind of resume-driven architecture that looks impressive in a design doc and costs you a year of your life. We nearly built it at Intactic — event-sourced services, a streaming backbone, polyglot persistence, the full conference-talk starter pack. Instead, we shipped a monolith on Postgres with a cron scheduler, and that decision is quietly the reason we reached $1.2M ARR with a twelve-person team.",
+        text: "There is a particular kind of resume-driven architecture that looks impressive in a design doc and costs you a year of your life. We nearly built it at Intactic — event-sourced services, a streaming backbone, polyglot persistence, the full conference-talk starter pack. Instead, we shipped a monolith on Postgres with a cron scheduler, and that decision is quietly one of the reasons we have been able to keep moving fast.",
       },
       {
         type: "h2",
@@ -112,7 +112,7 @@ export const posts: Post[] = [
       },
       {
         type: "p",
-        text: "Our entire automation engine — the thing 300 companies run their operations on — is a Postgres table of jobs, a worker pool, and a scheduler that fires every five seconds. Engineers who join us are productive in days, not months. When we hit a tenfold traffic spike from a viral customer, Postgres did not blink; we resized an instance and went back to building.",
+        text: "Our entire automation engine — the thing our customers run their operations on — is a Postgres table of jobs, a worker pool, and a scheduler that fires every five seconds. Engineers who join us are productive in days, not months. When traffic spikes unexpectedly, Postgres does not blink; we resize an instance and go back to building.",
       },
       {
         type: "h2",
@@ -140,7 +140,7 @@ export const posts: Post[] = [
     slug: "leading-engineers-without-losing-them",
     title: "Leading Engineers Without Losing Them",
     excerpt:
-      "Lessons from growing a 12-person team while keeping shipping velocity — and the humans — fully intact.",
+      "Lessons from growing an engineering team while keeping shipping velocity — and the humans — fully intact.",
     date: "Feb 2025",
     isoDate: "2025-02-10",
     readTime: "5 min",
@@ -149,7 +149,7 @@ export const posts: Post[] = [
     blocks: [
       {
         type: "p",
-        text: "The first team member I ever managed quit after seven months, and the exit interview taught me more than any management book since. She was not leaving for more money or a better product — she was leaving because I had quietly redefined her job from “engineer” to “ticket resolver” without ever saying so out loud. Titles stay the same while jobs drift. Nobody notices until the resignation letter.",
+        text: "The first time I lost an engineer I managed, the exit interview taught me more than any management book since. She was not leaving for more money or a better product — the job had quietly drifted from “engineer” to “ticket resolver” without anyone saying so out loud. Titles stay the same while jobs drift. Nobody notices until the resignation letter.",
       },
       {
         type: "h2",
@@ -157,7 +157,7 @@ export const posts: Post[] = [
       },
       {
         type: "p",
-        text: "Since then I have run engineering at three companies, and the pattern that keeps people is embarrassingly simple: the work they do this quarter must visibly connect to the engineer they are becoming. Not a career ladder in HR’s sense — an honest, specific sentence per person about what this stretch of projects is building toward. I write it down. I revisit it in every one-on-one. When the work stops serving the sentence, we renegotiate the work or the sentence, out loud.",
+        text: "Since then I have spent years building and leading engineering work, and the pattern that keeps people is embarrassingly simple: the work they do this quarter must visibly connect to the engineer they are becoming. Not a career ladder in HR’s sense — an honest, specific sentence per person about what this stretch of projects is building toward. I write it down. I revisit it in every one-on-one. When the work stops serving the sentence, we renegotiate the work or the sentence, out loud.",
       },
       {
         type: "quote",
@@ -165,7 +165,7 @@ export const posts: Post[] = [
       },
       {
         type: "p",
-        text: "The second lesson is that velocity and care are not opposites — but they do not coexist by accident. Our team ships constantly and our retention is perfect for two years running, and the bridge between those facts is a pile of small, unglamorous rituals: no meeting without an owner and an outcome, code review treated as teaching rather than gatekeeping, and a standing rule that anyone can pull the andon cord on a bad decision without a committee hearing.",
+        text: "The second lesson is that velocity and care are not opposites — but they do not coexist by accident. Our team ships constantly and people stay, and the bridge between those facts is a pile of small, unglamorous rituals: no meeting without an owner and an outcome, code review treated as teaching rather than gatekeeping, and a standing rule that anyone can pull the andon cord on a bad decision without a committee hearing.",
       },
       {
         type: "h2",

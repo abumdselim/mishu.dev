@@ -1,39 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, animate, motion, useInView } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { Plus, ArrowDown } from "lucide-react";
-import { heroIntro, profile, services, stats } from "@/lib/portfolio-data";
+import { heroIntro, profile, services } from "@/lib/portfolio-data";
 import { SectionHeading } from "./section-heading";
 import { Reveal, EASE } from "./reveal";
 import { TechIcon, techIconTitle } from "@/components/icons/tech-icon";
 import { Corners } from "./corners";
-
-/* ------------------------------ CountUp --------------------------- */
-
-function CountUp({ value, suffix }: { value: number; suffix: string }) {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
-  const [display, setDisplay] = React.useState(0);
-
-  React.useEffect(() => {
-    if (!inView) return;
-    const controls = animate(0, value, {
-      duration: 1.8,
-      ease: EASE,
-      onUpdate: (v) => setDisplay(Math.round(v)),
-    });
-    return () => controls.stop();
-  }, [inView, value]);
-
-  return (
-    <span ref={ref}>
-      {display}
-      {suffix}
-    </span>
-  );
-}
 
 /* ---------------------------- About section ------------------------ */
 
@@ -129,33 +104,6 @@ export function About() {
             </Reveal>
           </div>
         </div>
-
-        {/* Stats — specification plate */}
-        <Reveal delay={0.05} className="mt-24 md:mt-32">
-          <div className="relative">
-            <Corners />
-            <div className="grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-              {stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="group flex flex-col justify-between gap-6 bg-background p-7 transition-colors duration-300 hover:bg-muted/40 md:p-8"
-                >
-                  <span className="font-display text-5xl font-semibold tracking-tight transition-transform duration-500 group-hover:-translate-y-1 md:text-6xl">
-                    <CountUp value={stat.value} suffix={stat.suffix} />
-                  </span>
-                  <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/85">
-                      {stat.label}
-                    </p>
-                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70">
-                      {stat.note}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Reveal>
 
         {/* Services — expanding dossier rows */}
         <div className="mt-24 md:mt-32">
