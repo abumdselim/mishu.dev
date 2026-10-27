@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Inter,
   Inter_Tight,
@@ -7,6 +7,7 @@ import {
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
+import { StatusBarSync } from "@/components/status-bar-sync";
 
 const interTight = Inter_Tight({
   variable: "--font-inter-tight",
@@ -60,6 +61,24 @@ export const metadata: Metadata = {
     description:
       "I build digital products and the ventures behind them. Work, ventures, engineering notes and essays.",
   },
+  // Saved-to-home-screen launch: true transparent status bar overlaying the page
+  // (content clears it via safe-area offsets on the pill / hero / menu).
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Mishu",
+  },
+};
+
+/* Mobile browser chrome (status bar + address bar) blends into the page:
+   viewport-fit=cover lets content reach under system UI, themeColor seeds the
+   first paint with the light background — <StatusBarSync/> keeps it synced to
+   the active theme afterwards. */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#fcfcfc",
 };
 
 export default function RootLayout({
@@ -70,7 +89,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${interTight.variable} ${inter.variable} ${plexMono.variable} font-sans antialiased bg-background text-foreground`}
+        className={`${interTight.variable} ${inter.variable} ${plexMono.variable} font-sans antialiased bg-background text-foreground pb-[env(safe-area-inset-bottom)]`}
       >
         <ThemeProvider
           attribute="class"
@@ -79,6 +98,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
+          <StatusBarSync />
           <Toaster />
         </ThemeProvider>
       </body>
