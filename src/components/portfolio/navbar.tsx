@@ -12,15 +12,20 @@ import { EASE } from "./reveal";
 /* One shared combined-capsule recipe: [avatar+name | theme | action] */
 function IdentityBar({
   action,
+  compact = false,
 }: {
   action: React.ReactNode;
+  compact?: boolean;
 }) {
   return (
     <div className="inline-flex h-11 items-center rounded-full border border-border bg-background/70 shadow-sm backdrop-blur-md">
       <Link
         href="/#top"
-        aria-label="Back to top"
-        className="flex items-center gap-2.5 rounded-l-full py-1 pl-1 pr-3.5 transition-colors duration-300 hover:bg-foreground/5"
+        aria-label={`${profile.name} — back to top`}
+        className={
+          "flex items-center rounded-l-full py-1 pl-1 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-foreground/5 " +
+          (compact ? "pr-2.5" : "pr-3.5")
+        }
       >
         <Image
           src="/mishu-avatar.jpg"
@@ -30,9 +35,20 @@ function IdentityBar({
           priority
           className="size-9 shrink-0 rounded-full object-cover ring-1 ring-border dark:ring-foreground/40"
         />
-        <span className="whitespace-nowrap pr-0.5 font-display text-[15px] font-semibold tracking-tight">
-          {profile.name}
-        </span>
+        <motion.span
+          initial={false}
+          animate={{
+            width: compact ? 0 : "auto",
+            opacity: compact ? 0 : 1,
+            marginLeft: compact ? 0 : 10,
+          }}
+          transition={{ type: "spring", stiffness: 260, damping: 28, mass: 0.9 }}
+          className="flex items-baseline overflow-hidden whitespace-nowrap"
+        >
+          <span className="pr-0.5 font-display text-[15px] font-semibold tracking-tight">
+            {profile.name}
+          </span>
+        </motion.span>
       </Link>
       <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" />
       <ThemeToggle bare className="mx-0.5" />
@@ -48,6 +64,14 @@ const SEGMENT_BUTTON =
 
 export function Navbar() {
   const [open, setOpen] = React.useState(false);
+  const [compact, setCompact] = React.useState(false);
+
+  React.useEffect(() => {
+    const onScroll = () => setCompact(window.scrollY > 80);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   React.useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -76,6 +100,7 @@ export function Navbar() {
           className="pointer-events-auto"
         >
           <IdentityBar
+            compact={compact}
             action={
               <button
                 type="button"
