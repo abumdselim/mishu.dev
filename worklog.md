@@ -373,3 +373,18 @@ Stage Summary:
 - Status bar now blends with page bg (light #fcfcfc / dark #070707 following the pill's theme dial)
 - Home-screen standalone (iOS) gets true transparent overlay status bar; content already safe-area-aware
 - Pushed to origin/main
+
+---
+Task ID: statusbar-final-deploy
+Agent: main (Z.ai)
+Task: Rebase on remote content commit + redeploy everything live
+
+Work Log:
+- Push initially rejected: remote had c8b5e64 'Replace fabricated content with real ventures; title Mishu | A Wanderer' (user-side edit, never deployed since push != deploy)
+- Rebased my 2 status-bar commits onto it, pushed 3089d8a
+- Rebuilt (33 assets uploaded) + wrangler deploy + purge_everything round 2
+- Verified live: title 'Mishu | A Wanderer', theme-color, viewport-fit all present; user's content update now LIVE too
+
+Stage Summary:
+- mishu.dev = rebased tree (real ventures + status-bar blend) fully deployed and purged
+- Deploy ritual confirmed: build -> wrangler deploy -> zone purge_everything -> query-bust verify
