@@ -34,7 +34,7 @@ export function Skills() {
                     <h3 className="font-display text-lg font-semibold tracking-tight">
                       {group.title}
                     </h3>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+                    <span className="[text-wrap:balance] font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
                       {group.caption}
                     </span>
                   </div>

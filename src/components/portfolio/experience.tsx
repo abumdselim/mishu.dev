@@ -83,7 +83,7 @@ export function Experience() {
                     type="button"
                     onClick={() => setOpenKey(open ? null : key)}
                     aria-expanded={open}
-                    className="grid w-full cursor-pointer grid-cols-2 items-baseline gap-x-4 gap-y-2 py-6 text-left lg:grid-cols-12"
+                    className="relative grid w-full cursor-pointer grid-cols-2 items-baseline gap-x-4 gap-y-2 py-6 text-left lg:grid-cols-12"
                   >
                     {hasPeriod ? (
                       <span className="font-mono text-[13px] text-muted-foreground transition-colors group-hover:text-foreground lg:col-span-2">
@@ -93,7 +93,8 @@ export function Experience() {
                     ) : null}
                     <span
                       className={
-                        "order-first col-span-2 lg:order-none " + roleColSpan
+                        "order-first col-span-2 pr-14 lg:order-none lg:pr-0 " +
+                        roleColSpan
                       }
                     >
                       <span className="block font-display text-xl font-semibold tracking-tight md:text-2xl">
@@ -122,7 +123,10 @@ export function Experience() {
                         {item.location}
                       </span>
                     ) : null}
-                    <span className="col-span-2 flex justify-end lg:col-span-1">
+                    {/* Mobile: pinned to the title line's right edge (absolute —
+                        out of the grid, so it never lands on its own row below
+                        the role). lg: back in the 12-col flow as the last column. */}
+                    <span className="absolute right-0 top-4 flex justify-end lg:static lg:col-span-1">
                       <span
                         aria-hidden="true"
                         className={

@@ -44,12 +44,26 @@ export function About() {
                 <p
                   className={
                     "text-[17px] leading-[1.85] text-foreground/90 md:text-lg " +
-                    (i === 0
-                      ? "first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[4.6rem] first-letter:font-semibold first-letter:leading-[0.78] first-letter:text-foreground"
-                      : "mt-7")
+                    (i === 0 ? "" : "mt-7")
                   }
                 >
-                  {paragraph}
+                  {/* Drop cap via a real span — ::first-letter would swallow the
+                      following apostrophe too ("I’" both enlarged → looked like
+                      two broken slabs). Mobile drops it a touch smaller so it
+                      spans ~2 lines against 17px text, not 3. */}
+                  {i === 0 ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="float-left mr-3 mt-[0.3em] font-display text-[3.4rem] font-semibold leading-[0.78] text-foreground md:mt-1 md:text-[4.6rem]"
+                      >
+                        {paragraph.charAt(0)}
+                      </span>
+                      {paragraph.slice(1)}
+                    </>
+                  ) : (
+                    paragraph
+                  )}
                 </p>
               </Reveal>
             ))}

@@ -37,7 +37,7 @@ export function Writing() {
             href={`/blog/${featured.slug}`}
             className="group grid gap-8 border border-border bg-background transition-colors duration-500 hover:border-foreground active:border-foreground lg:grid-cols-2"
           >
-            <div className="relative overflow-hidden border-b border-border lg:border-b-0 lg:border-r">
+            <div className="relative h-36 overflow-hidden border-b border-border sm:h-44 lg:h-auto lg:border-b-0 lg:border-r">
               <div
                 className={
                   "absolute inset-0 transition-transform duration-700 group-hover:scale-[1.04] " +
@@ -55,7 +55,7 @@ export function Writing() {
               />
               <span
                 aria-hidden="true"
-                className="absolute bottom-5 left-6 font-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground"
+                className="absolute bottom-5 left-6 [text-wrap:balance] font-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground"
               >
                 Featured — {featured.readTime} read
               </span>
