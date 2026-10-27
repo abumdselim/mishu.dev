@@ -22,7 +22,7 @@ function IdentityBar({
   onNavigate?: () => void;
 }) {
   return (
-    <div className="inline-flex h-12 items-center rounded-full border border-border bg-background shadow-sm md:h-16 dark:border-white/60">
+    <div className="inline-flex h-12 items-center rounded-full border border-border bg-background/80 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_-6px_rgba(0,0,0,0.12),0_20px_48px_-12px_rgba(0,0,0,0.14)] backdrop-blur-xl backdrop-saturate-150 md:h-16 dark:border-white/60 dark:bg-background/70 dark:shadow-[0_1px_2px_rgba(0,0,0,0.6),0_12px_32px_-8px_rgba(0,0,0,0.55)]">
       {/* Identity — click goes home, nothing else; image cannot be saved/dragged */}
       <Link
         href="/"
