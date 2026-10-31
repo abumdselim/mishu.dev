@@ -6,7 +6,7 @@ import { ventures } from "@/lib/portfolio-data";
 import { VentureMark } from "@/components/icons/brand-marks";
 import { SectionHeading } from "./section-heading";
 import { Reveal } from "./reveal";
-import { Corners, Stamp } from "./corners";
+import { Stamp } from "./corners";
 
 type Venture = (typeof ventures)[number];
 
@@ -84,50 +84,7 @@ export function Ventures() {
           description="Building companies is where engineering judgment meets commercial instinct — the track record so far."
         />
 
-        {/* Logo wall */}
-        <Reveal>
-          <div className="relative mb-16">
-            <Corners />
-            <div
-              className={
-                ventures.length > 1
-                  ? "grid grid-cols-1 border border-border sm:grid-cols-2"
-                  : "grid grid-cols-1 divide-y divide-border border border-border"
-              }
-            >
-              {ventures.map((v) => (
-                <div
-                  key={v.slug}
-                  className={
-                    "group flex items-center justify-center gap-4 px-6 py-9 transition-colors duration-300 hover:bg-muted/40 active:bg-muted/40 sm:flex-col sm:gap-5 " +
-                    (ventures.length > 1
-                      ? "border-b border-border last:border-b-0 sm:odd:border-r sm:[&:nth-last-child(-n+2)]:border-b-0"
-                      : "")
-                  }
-                >
-                  <VentureMark
-                    slug={v.slug}
-                    name={v.name}
-                    size={44}
-                    className="transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <div className="sm:text-center">
-                    <p className="font-display text-lg font-semibold tracking-tight">
-                      <VentureName venture={v} arrowClassName="size-3.5" />
-                    </p>
-                    {v.year || v.hq ? (
-                      <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-                        {[v.year ? `Est. ${v.year}` : "", v.hq]
-                          .filter(Boolean)
-                          .join(" — ")}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Reveal>
+
 
         {/* Dossier rows */}
         <div className="flex flex-col gap-10">
@@ -136,8 +93,13 @@ export function Ventures() {
               <article className="group grid gap-8 border-t border-border pt-10 md:grid-cols-12">
                 {/* Mark + name */}
                 <div className="flex items-start gap-5 md:col-span-4">
-                  <div className="grid size-16 shrink-0 place-items-center rounded-lg border border-border bg-muted/30 transition-colors duration-500 group-hover:border-foreground">
-                    <VentureMark slug={venture.slug} name={venture.name} size={30} />
+                  <div className="size-16 shrink-0 overflow-hidden rounded-none border border-border bg-muted/30 transition-colors duration-500 group-hover:border-foreground">
+                    <VentureMark
+                      slug={venture.slug}
+                      name={venture.name}
+                      size={64}
+                      className="size-full rounded-none object-cover"
+                    />
                   </div>
                   <div>
                     <h3 className="font-display text-2xl font-semibold tracking-tight">

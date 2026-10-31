@@ -115,7 +115,7 @@ export function VentureMark({
         decoding="async"
         aria-hidden="true"
         className={
-          "shrink-0 rounded-[6px] object-cover " + (className ?? "")
+          "shrink-0 object-cover " + (className ?? "rounded-[6px]")
         }
       />
     );

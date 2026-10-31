@@ -17,9 +17,11 @@ import { ThemeToggle } from "@/components/theme-toggle";
 function IdentityBar({
   action,
   onNavigate,
+  compactName = false,
 }: {
   action: React.ReactNode;
   onNavigate?: () => void;
+  compactName?: boolean;
 }) {
   return (
     <div className="flex h-12 w-full items-center justify-between md:h-16">
@@ -42,7 +44,9 @@ function IdentityBar({
         }}
         aria-label={`${profile.name} — home`}
         onContextMenu={(e) => e.preventDefault()}
-        className="flex items-center py-1 pl-1 md:pl-1.5 pr-3.5 select-none [-webkit-touch-callout:none]"
+        className={`flex items-center py-1 pl-1 select-none transition-[padding] duration-300 md:pl-1.5 [-webkit-touch-callout:none] ${
+          compactName ? "pr-1 md:pr-1.5" : "pr-3.5"
+        }`}
       >
         <Image
           src="/mishu-avatar.jpg"
@@ -53,12 +57,19 @@ function IdentityBar({
           draggable={false}
           className="pointer-events-none size-10 shrink-0 rounded-full object-cover ring-1 ring-border md:size-13 dark:ring-white/20"
         />
-        {/* Static name — never width-animated. Animating this span's width used
-            to reflow the whole capsule on every scroll frame (a subtle shake on
-            mobile); the pill now keeps one fixed width at all times. */}
-        <span className="ml-2.5 whitespace-nowrap pr-0.5 font-display text-base font-bold tracking-tight md:text-lg md:font-semibold">
+        <motion.span
+          aria-hidden={compactName}
+          initial={false}
+          animate={
+            compactName
+              ? { width: 0, opacity: 0, x: -8, marginLeft: 0 }
+              : { width: "auto", opacity: 1, x: 0, marginLeft: 10 }
+          }
+          transition={{ duration: 0.32, ease: SHEET }}
+          className="overflow-hidden whitespace-nowrap pr-0.5 font-display text-base font-bold tracking-tight md:text-lg md:font-semibold"
+        >
           {profile.name}
-        </span>
+        </motion.span>
       </Link>
 
       {/* Social marks — desktop only, invisible on mobile / tablet portrait */}
@@ -127,8 +138,41 @@ const SHEET: [number, number, number, number] = [0.32, 0.72, 0, 1];
 const SEGMENT_BUTTON =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background md:size-12";
 
+/* Mobile-only: tuck the name away once the user is clearly scrolling, restore
+   near the top. Desktop keeps the name permanent. Hysteresis (hide >96px, show
+   <32px) stops flicker around the threshold. */
+function useCompactName() {
+  const [isMobile, setIsMobile] = React.useState(false);
+  const [compact, setCompact] = React.useState(false);
+
+  React.useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => {
+      setIsMobile(mq.matches);
+      if (!mq.matches) setCompact(false);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  React.useEffect(() => {
+    if (!isMobile) return;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setCompact((prev) => (prev ? y > 32 : y > 96));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isMobile]);
+
+  return isMobile && compact;
+}
+
 export function Navbar() {
   const [open, setOpen] = React.useState(false);
+  const compactName = useCompactName();
 
   /* ---- Morphing-capsule bookkeeping ----
      The shell is `w-fit` at rest. Width is taken over by framer ONLY while
@@ -174,7 +218,7 @@ export function Navbar() {
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [open, morph]);
+  }, [open, morph, compactName]);
 
   /* Scroll lock that freezes the page exactly where it is (iOS-safe).
      Plain body overflow:hidden lets iOS Safari reset/clamp the scroll and lets
@@ -312,6 +356,7 @@ export function Navbar() {
             className="w-fit max-w-[calc(100vw-2rem)] overflow-hidden border border-border bg-background shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_-6px_rgba(0,0,0,0.12),0_20px_48px_-12px_rgba(0,0,0,0.14)] md:max-w-[calc(100vw-3rem)] dark:border-white/60 dark:bg-background dark:shadow-[0_1px_2px_rgba(0,0,0,0.6),0_12px_32px_-8px_rgba(0,0,0,0.55)]"
           >
             <IdentityBar
+              compactName={compactName}
               onNavigate={closeMenu}
               action={
                 <button

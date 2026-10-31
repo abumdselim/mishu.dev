@@ -8,15 +8,8 @@ import { heroIntro, profile, services } from "@/lib/portfolio-data";
 import { SectionHeading } from "./section-heading";
 import { Reveal, EASE } from "./reveal";
 import { TechIcon, techIconTitle } from "@/components/icons/tech-icon";
-import { Corners } from "./corners";
 
 /* ---------------------------- About section ------------------------ */
-
-const marginNotes = [
-  { k: "Currently", v: profile.currently },
-  { k: "Based in", v: `${profile.location} — ${profile.timezone}` },
-  { k: "Trajectory", v: "AI-native systems · What comes after software" },
-];
 
 export function About() {
   return (
@@ -36,87 +29,57 @@ export function About() {
           description={`${heroIntro.intro.before}${heroIntro.intro.legal}${heroIntro.intro.middle}${heroIntro.intro.nick}${heroIntro.intro.after} The short version of who I am, what I value, and why the two halves of my career sharpen each other.`}
         />
 
-        {/* Editorial spread — drop-cap bio + sticky margin notes */}
-        <div className="grid gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-7 xl:col-span-8">
-            {profile.bio.map((paragraph, i) => (
-              <Reveal key={i} delay={i * 0.08}>
-                <p
-                  className={
-                    "text-[17px] leading-[1.85] text-foreground/90 md:text-lg " +
-                    (i === 0 ? "" : "mt-7")
-                  }
-                >
-                  {/* Drop cap via a real span — ::first-letter would swallow the
-                      following apostrophe too ("I’" both enlarged → looked like
-                      two broken slabs). Mobile drops it a touch smaller so it
-                      spans ~2 lines against 17px text, not 3. */}
-                  {i === 0 ? (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="float-left mr-3 mt-[0.3em] font-display text-[3.4rem] font-semibold leading-[0.78] text-foreground md:mt-1 md:text-[4.6rem]"
-                      >
-                        {paragraph.charAt(0)}
-                      </span>
-                      {paragraph.slice(1)}
-                    </>
-                  ) : (
-                    paragraph
-                  )}
-                </p>
-              </Reveal>
-            ))}
-
-            <Reveal delay={0.16}>
-              <div className="mt-10 flex flex-wrap items-center gap-5">
-                <a
-                  href={profile.resumeUrl}
-                  className="group inline-flex items-center gap-2 border-b border-foreground pb-1 text-sm font-medium transition-opacity hover:opacity-70"
-                >
-                  Download Resume
-                  <ArrowDown
-                    className="size-3.5 transition-transform duration-300 group-hover:translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </a>
-                <Link
-                  href="/#writing"
-                  className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
-                >
-                  Or read the essays →
-                </Link>
-              </div>
+        {/* Editorial spread — drop-cap bio */}
+        <div className="max-w-3xl">
+          {profile.bio.map((paragraph, i) => (
+            <Reveal key={i} delay={i * 0.08}>
+              <p
+                className={
+                  "text-[17px] leading-[1.85] text-foreground/90 md:text-lg " +
+                  (i === 0 ? "" : "mt-7")
+                }
+              >
+                {/* Drop cap via a real span — ::first-letter would swallow the
+                    following apostrophe too ("I’" both enlarged → looked like
+                    two broken slabs). Mobile drops it a touch smaller so it
+                    spans ~2 lines against 17px text, not 3. */}
+                {i === 0 ? (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="float-left mr-3 mt-[0.3em] font-display text-[3.4rem] font-semibold leading-[0.78] text-foreground md:mt-1 md:text-[4.6rem]"
+                    >
+                      {paragraph.charAt(0)}
+                    </span>
+                    {paragraph.slice(1)}
+                  </>
+                ) : (
+                  paragraph
+                )}
+              </p>
             </Reveal>
-          </div>
+          ))}
 
-          {/* Margin notes — annotation column */}
-          <div className="lg:col-span-5 xl:col-span-4">
-            <Reveal delay={0.1} className="lg:sticky lg:top-28">
-              <div className="relative border border-border bg-background p-6">
-                <Corners />
-                <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground">
-                  Marginalia
-                </p>
-                <dl className="mt-5 flex flex-col">
-                  {marginNotes.map((note) => (
-                    <div key={note.k} className="border-t border-border py-4 first:border-t-0 first:pt-0">
-                      <dt className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground/80">
-                        {note.k}
-                      </dt>
-                      <dd className="mt-1.5 font-display text-[15px] font-medium leading-snug">
-                        {note.v}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="mt-4 border-t border-border pt-4 text-[13px] leading-relaxed text-muted-foreground">
-                  Prefer the long version? The essays below carry the full
-                  opinions — margins don’t.
-                </p>
-              </div>
-            </Reveal>
-          </div>
+          <Reveal delay={0.16}>
+            <div className="mt-10 flex flex-wrap items-center gap-5">
+              <a
+                href={profile.resumeUrl}
+                className="group inline-flex items-center gap-2 border-b border-foreground pb-1 text-sm font-medium transition-opacity hover:opacity-70"
+              >
+                Download Resume
+                <ArrowDown
+                  className="size-3.5 transition-transform duration-300 group-hover:translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </a>
+              <Link
+                href="/#writing"
+                className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+              >
+                Or read the essays →
+              </Link>
+            </div>
+          </Reveal>
         </div>
 
         {/* Services — expanding dossier rows */}

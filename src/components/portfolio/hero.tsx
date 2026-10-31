@@ -175,10 +175,6 @@ export function Hero() {
                 </span>
                 Open for select work
               </span>
-              <span aria-hidden="true" className="hidden h-4 w-px bg-border sm:block" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-                {profile.legalName} — {profile.role}
-              </span>
             </motion.div>
 
             {/* Hero headline — typewriter reveal, the main element */}
@@ -260,16 +256,8 @@ export function Hero() {
               transition={{ duration: 0.9, delay: 0.9, ease: EASE }}
               className="relative z-10 ml-5 -mt-14 sm:ml-8 sm:-mt-16 lg:ml-10 lg:-mt-20"
             >
-              <div className="relative border border-border bg-background/80 backdrop-blur-sm">
+              <div className="relative border border-border bg-background shadow-lg">
                 <Corners />
-                <div className="flex items-center justify-between border-b border-border px-5 py-3">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground">
-                    Spec — MS/2026
-                  </span>
-                  <span className="font-mono text-[10px] text-muted-foreground/60">
-                    v9.0
-                  </span>
-                </div>
                 <dl>
                   {heroPlate.map((row) => (
                     <div

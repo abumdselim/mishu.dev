@@ -268,7 +268,7 @@ export const ventures: Venture[] = [
 
 export const skillGroups: SkillGroup[] = [
   {
-    title: "Languages",
+    title: "Core Languages",
     caption: "Spoken fluently",
     items: ["typescript", "javascript", "go", "python", "rust", "gnubash"],
   },
