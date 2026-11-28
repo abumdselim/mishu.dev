@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { navItems, pillSocials, profile, socials } from "@/lib/portfolio-data";
+import { heroIntro, navItems, pillSocials, profile, socials } from "@/lib/portfolio-data";
 import { TechIcon } from "@/components/icons/tech-icon";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -505,7 +505,7 @@ export function Navbar() {
                                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
                                 <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
                               </span>
-                              Open for select work
+                              {heroIntro.cta.status}
                             </span>
                           </div>
                         </motion.div>

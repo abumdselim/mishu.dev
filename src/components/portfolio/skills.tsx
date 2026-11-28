@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { skillGroups } from "@/lib/portfolio-data";
+import { sections, skillGroups } from "@/lib/portfolio-data";
 import { SectionHeading } from "./section-heading";
 import { Reveal } from "./reveal";
 import { TechIcon, techIconTitle } from "@/components/icons/tech-icon";
@@ -16,14 +16,15 @@ export function Skills() {
     <section id="skills" className="scroll-mt-24" aria-label="Skills and capabilities">
       <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-8 md:py-32">
         <SectionHeading
-          index="05"
-          eyebrow="Capabilities"
-          meta="Official marks only"
+          index={sections.skills.index}
+          eyebrow={sections.skills.eyebrow}
+          meta={sections.skills.meta}
           title={
             <>
-              The stack,
+              {sections.skills.title1}
               <br />
-              <span className="text-outline">certified.</span>
+              {sections.skills.title2}
+              <span className="text-outline">{sections.skills.title2Outline}</span>
             </>
           }
           description="Tools I trust, wearing their official marks. Boring on purpose — the creativity goes into the product."

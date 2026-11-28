@@ -126,6 +126,14 @@
       "middle": " in my legal identity, but known as ",
       "nick": "Mishu",
       "after": " to most of you guys."
+    },
+    "cta": {
+      "status": "Open for select work",
+      "primary": "Explore the work",
+      "primaryHref": "/#ventures",
+      "secondary": "Get in touch",
+      "secondaryHref": "/#contact",
+      "scrollLabel": "Scroll"
     }
   },
   "marqueeItems": [
@@ -343,5 +351,58 @@
         "vercel"
       ]
     }
-  ]
+  ],
+  "sections": {
+    "about": {
+      "index": "01",
+      "eyebrow": "About",
+      "meta": "Field notes",
+      "title1": "Engineer by craft,",
+      "title2": "founder by ",
+      "title2Outline": "instinct."
+    },
+    "experience": {
+      "index": "02",
+      "eyebrow": "Experience",
+      "meta": "Roles on record",
+      "title1": "The employment",
+      "title2": "",
+      "title2Outline": "ledger."
+    },
+    "ventures": {
+      "index": "03",
+      "eyebrow": "Ventures",
+      "meta": "Founder of record",
+      "title1": "Four companies,",
+      "title2": "one ",
+      "title2Outline": "appetite."
+    },
+    "skills": {
+      "index": "05",
+      "eyebrow": "Capabilities",
+      "meta": "Official marks only",
+      "title1": "The stack,",
+      "title2": "",
+      "title2Outline": "certified."
+    },
+    "writing": {
+      "index": "07",
+      "eyebrow": "Writing",
+      "meta": "The journal",
+      "title1": "Field notes &",
+      "title2": "",
+      "title2Outline": "essays."
+    },
+    "contact": {
+      "index": "08",
+      "eyebrow": "Transmission",
+      "meta": "",
+      "title1": "Open a ",
+      "title2": "",
+      "title2Outline": "channel.",
+      "description": "A product to build, a venture to discuss, or a hard problem worth solving — my inbox is always open. I reply within 48 hours.",
+      "cardLabel": "Channel — Direct",
+      "onlineLabel": "Online"
+    }
+  }
 }

@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
-import { profile, socials } from "@/lib/portfolio-data";
+import { profile, sections, socials } from "@/lib/portfolio-data";
 import { Reveal } from "./reveal";
 import { Corners } from "./corners";
 import { TechIcon } from "@/components/icons/tech-icon";
@@ -58,21 +58,20 @@ export function Contact() {
       <div className="relative z-[2] mx-auto w-full max-w-6xl px-5 py-28 md:px-8 md:py-40">
         <Reveal>
           <p className="text-center font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
-            08 — Transmission
+            {sections.contact.index} — {sections.contact.eyebrow}
           </p>
         </Reveal>
 
         <Reveal delay={0.08}>
           <h2 className="mx-auto mt-8 max-w-4xl text-center font-display text-balance text-[clamp(2.6rem,7.5vw,6rem)] font-semibold leading-[1.02] tracking-[-0.025em]">
-            Open a{" "}
-            <span className="text-outline">channel.</span>
+            {sections.contact.title1}{" "}
+            <span className="text-outline">{sections.contact.title2Outline}</span>
           </h2>
         </Reveal>
 
         <Reveal delay={0.16}>
           <p className="mx-auto mt-8 max-w-xl text-center text-base leading-relaxed text-muted-foreground">
-            A product to build, a venture to discuss, or a hard problem worth
-            solving — my inbox is always open. I reply within 48 hours.
+            {sections.contact.description}
           </p>
         </Reveal>
 
@@ -83,11 +82,11 @@ export function Contact() {
             <div className="border border-border bg-background/80 backdrop-blur-sm">
               <div className="flex items-center justify-between border-b border-border px-6 py-3">
                 <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground">
-                  Channel — Direct
+                  {sections.contact.cardLabel}
                 </span>
                 <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
                   <span className="animate-tick size-1.5 rounded-full bg-foreground" aria-hidden="true" />
-                  Online
+                  {sections.contact.onlineLabel}
                 </span>
               </div>
 

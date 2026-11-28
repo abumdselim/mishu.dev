@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { posts } from "@/lib/blog-posts";
+import { sections } from "@/lib/portfolio-data";
 import { SectionHeading } from "./section-heading";
 import { Reveal } from "./reveal";
 import { ArrowUpRight } from "lucide-react";
@@ -18,14 +19,15 @@ export function Writing() {
     >
       <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-8 md:py-32">
         <SectionHeading
-          index="07"
-          eyebrow="Writing"
-          meta="The journal"
+          index={sections.writing.index}
+          eyebrow={sections.writing.eyebrow}
+          meta={sections.writing.meta}
           title={
             <>
-              Field notes &
+              {sections.writing.title1}
               <br />
-              <span className="text-outline">essays.</span>
+              {sections.writing.title2}
+              <span className="text-outline">{sections.writing.title2Outline}</span>
             </>
           }
           description="Occasional writing on engineering, entrepreneurship and the space between the two."

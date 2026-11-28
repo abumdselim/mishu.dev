@@ -4,7 +4,7 @@ import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { Plus, ArrowDown } from "lucide-react";
-import { heroIntro, profile, services } from "@/lib/portfolio-data";
+import { heroIntro, profile, sections, services } from "@/lib/portfolio-data";
 import { SectionHeading } from "./section-heading";
 import { Reveal, EASE } from "./reveal";
 import { TechIcon, techIconTitle } from "@/components/icons/tech-icon";
@@ -16,14 +16,15 @@ export function About() {
     <section id="about" className="relative scroll-mt-24" aria-label="About me">
       <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-8 md:py-32">
         <SectionHeading
-          index="01"
-          eyebrow="About"
-          meta="Field notes"
+          index={sections.about.index}
+          eyebrow={sections.about.eyebrow}
+          meta={sections.about.meta}
           title={
             <>
-              Engineer by craft,
+              {sections.about.title1}
               <br />
-              founder by <span className="text-outline">instinct.</span>
+              {sections.about.title2}
+              <span className="text-outline">{sections.about.title2Outline}</span>
             </>
           }
           description={`${heroIntro.intro.before}${heroIntro.intro.legal}${heroIntro.intro.middle}${heroIntro.intro.nick}${heroIntro.intro.after} The short version of who I am, what I value, and why the two halves of my career sharpen each other.`}

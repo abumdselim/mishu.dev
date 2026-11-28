@@ -3,7 +3,7 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
-import { experience } from "@/lib/portfolio-data";
+import { experience, sections } from "@/lib/portfolio-data";
 import { SectionHeading } from "./section-heading";
 import { Reveal, EASE } from "./reveal";
 import { TechIcon, techIconTitle } from "@/components/icons/tech-icon";
@@ -41,14 +41,15 @@ export function Experience() {
     >
       <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-8 md:py-32">
         <SectionHeading
-          index="02"
-          eyebrow="Experience"
-          meta="Roles on record"
+          index={sections.experience.index}
+          eyebrow={sections.experience.eyebrow}
+          meta={sections.experience.meta}
           title={
             <>
-              The employment
+              {sections.experience.title1}
               <br />
-              <span className="text-outline">ledger.</span>
+              {sections.experience.title2}
+              <span className="text-outline">{sections.experience.title2Outline}</span>
             </>
           }
           description="Every stop, recorded like a proper ledger — click a row to read the entries."

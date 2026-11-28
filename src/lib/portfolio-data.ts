@@ -6,6 +6,18 @@
 
 import data from "../../content/portfolio.json";
 
+export type SectionHeading = {
+  index: string;
+  eyebrow: string;
+  meta: string;
+  title1: string;
+  title2: string;
+  title2Outline: string;
+  description?: string;
+  cardLabel?: string;
+  onlineLabel?: string;
+};
+
 export type NavItem = { label: string; href: string };
 export type SocialLink = { label: string; handle: string; href: string; icon: string };
 export type Service = {
@@ -47,7 +59,18 @@ export const socials: SocialLink[] = data.socials;
 export const pillSocials: SocialLink[] = data.pillSocials;
 export const navItems: NavItem[] = data.navItems;
 export const heroPlate = data.heroPlate as { label: string; value: string }[];
-export const heroIntro = data.heroIntro;
+export const heroIntro = data.heroIntro as typeof data.heroIntro & {
+  cta: {
+    status: string;
+    primary: string;
+    primaryHref: string;
+    secondary: string;
+    secondaryHref: string;
+    scrollLabel: string;
+  };
+};
+
+export const sections = data.sections as Record<string, SectionHeading>;
 export const marqueeItems: string[] = data.marqueeItems;
 export const services: Service[] = data.services;
 export const experience: ExperienceItem[] = data.experience;

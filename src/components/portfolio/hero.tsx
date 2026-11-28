@@ -173,7 +173,7 @@ export function Hero() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
                   <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
                 </span>
-                Open for select work
+                {heroIntro.cta.status}
               </span>
             </motion.div>
 
@@ -193,19 +193,19 @@ export function Hero() {
             >
               <motion.div whileTap={{ scale: 0.97 }}>
                 <Link
-                  href="/#ventures"
+                  href={heroIntro.cta.primaryHref}
                   className="group inline-flex items-center gap-2 rounded-full bg-foreground px-7 py-3.5 text-sm font-medium text-background transition-opacity duration-300 hover:opacity-85"
                 >
-                  Explore the work
+                  {heroIntro.cta.primary}
                   <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </Link>
               </motion.div>
               <motion.div whileTap={{ scale: 0.97 }}>
                 <Link
-                  href="/#contact"
+                  href={heroIntro.cta.secondaryHref}
                   className="inline-flex items-center gap-2 rounded-full border border-border px-7 py-3.5 text-sm font-medium transition-colors duration-300 hover:bg-foreground hover:text-background"
                 >
-                  Get in touch
+                  {heroIntro.cta.secondary}
                 </Link>
               </motion.div>
             </motion.div>
@@ -291,7 +291,7 @@ export function Hero() {
             href="#about"
             className="group inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground transition-colors hover:text-foreground"
           >
-            Scroll
+            {heroIntro.cta.scrollLabel}
             <ArrowDown className="size-3.5 animate-bounce" />
           </a>
           <p className="hidden font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground sm:block">

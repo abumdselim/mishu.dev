@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { ventures } from "@/lib/portfolio-data";
+import { sections, ventures } from "@/lib/portfolio-data";
 import { VentureMark } from "@/components/icons/brand-marks";
 import { SectionHeading } from "./section-heading";
 import { Reveal } from "./reveal";
@@ -71,14 +71,15 @@ export function Ventures() {
     <section id="ventures" className="scroll-mt-24" aria-label="Ventures">
       <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-8 md:py-32">
         <SectionHeading
-          index="03"
-          eyebrow="Ventures"
-          meta="Founder of record"
+          index={sections.ventures.index}
+          eyebrow={sections.ventures.eyebrow}
+          meta={sections.ventures.meta}
           title={
             <>
-              Four companies,
+              {sections.ventures.title1}
               <br />
-              one <span className="text-outline">appetite.</span>
+              {sections.ventures.title2}
+              <span className="text-outline">{sections.ventures.title2Outline}</span>
             </>
           }
           description="Building companies is where engineering judgment meets commercial instinct — the track record so far."
