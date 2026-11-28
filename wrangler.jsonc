@@ -1,11 +1,25 @@
 // Cloudflare Workers static-assets deployment for mishu.dev.
-// Build first:  bun run build:cf           (CF_EXPORT=1 next build -> ./out)
-// Deploy:       CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... bunx wrangler deploy
+//
+// One-command deploy (build included, no GitHub Actions needed):
+//   CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npx wrangler deploy
+//
+// The `build` section makes `wrangler deploy` self-sufficient locally AND is
+// used by Workers Builds (Cloudflare Git integration) once the repo is
+// connected: Workers & Pages -> mishu-site -> Settings -> Builds -> Connect.
+//
 // Custom domains mishu.dev + www.mishu.dev are attached to this Worker
 // (Workers & Pages -> mishu-site -> Domains) and persist across deploys.
+//
+// Site content lives in content/portfolio.json + content/blog-posts.json —
+// the personal bot (@the1dererbot) edits those files and commits; a build
+// picks the changes up automatically.
 {
   "name": "mishu-site",
   "compatibility_date": "2026-10-01",
+  "build": {
+    "command": "npm install && CF_EXPORT=1 npm run build:cf",
+    "watch_dir": ["src", "content", "public"]
+  },
   "assets": {
     "directory": "./out",
     "html_handling": "auto-trailing-slash",
