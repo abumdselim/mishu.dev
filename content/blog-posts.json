@@ -1,22 +1,6 @@
 {
   "posts": [
     {
-      "slug": "e2e-test-post",
-      "title": "E2E Test Post",
-      "excerpt": "An excerpt written by the E2E suite.",
-      "date": "Nov 2026",
-      "isoDate": "2026-11-28",
-      "readTime": "1 min",
-      "tag": "Testing",
-      "pattern": "bars",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "This is the E2E test paragraph."
-        }
-      ]
-    },
-    {
       "slug": "the-mvp-is-a-promise",
       "title": "The MVP Is a Promise, Not a Product",
       "excerpt": "Why the first version you ship is really a commitment about what you will build next — and how to choose it well.",
