@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { LiveContentProvider } from "@/components/live-content";
 import { Toaster } from "@/components/ui/toaster";
 import { StatusBarSync } from "@/components/status-bar-sync";
 
@@ -97,9 +98,11 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
-          {children}
-          <StatusBarSync />
-          <Toaster />
+          <LiveContentProvider>
+            {children}
+            <StatusBarSync />
+            <Toaster />
+          </LiveContentProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -4,7 +4,8 @@ import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { Plus, ArrowDown } from "lucide-react";
-import { heroIntro, profile, sections, services } from "@/lib/portfolio-data";
+import type { Service } from "@/lib/portfolio-data";
+import { usePortfolio } from "@/components/live-content";
 import { SectionHeading } from "./section-heading";
 import { Reveal, EASE } from "./reveal";
 import { TechIcon, techIconTitle } from "@/components/icons/tech-icon";
@@ -12,6 +13,7 @@ import { TechIcon, techIconTitle } from "@/components/icons/tech-icon";
 /* ---------------------------- About section ------------------------ */
 
 export function About() {
+  const { heroIntro, profile, sections, services } = usePortfolio();
   return (
     <section id="about" className="relative scroll-mt-24" aria-label="About me">
       <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-8 md:py-32">
@@ -110,7 +112,7 @@ export function About() {
 
 /* --------------------------- Service accordion --------------------- */
 
-function ServiceRow({ service }: { service: (typeof services)[number] }) {
+function ServiceRow({ service }: { service: Service }) {
   const [open, setOpen] = React.useState(false);
   const panelId = `service-panel-${service.index}`;
 

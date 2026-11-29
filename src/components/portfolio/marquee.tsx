@@ -1,9 +1,10 @@
 "use client";
 
-import { marqueeItems } from "@/lib/portfolio-data";
+import { usePortfolio } from "@/components/live-content";
 import { TechIcon, techIconTitle } from "@/components/icons/tech-icon";
 
 export function Marquee() {
+  const { marqueeItems } = usePortfolio();
   const row = (ariaHidden: boolean) => (
     <div aria-hidden={ariaHidden} className="flex w-max shrink-0 items-center">
       {marqueeItems.map((slug, i) => (

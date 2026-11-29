@@ -1,0 +1,8 @@
+# Copy to .dev.vars for local development (never commit .dev.vars).
+# Production values are set via `wrangler secret put <NAME> -c bot/wrangler.jsonc`.
+
+TELEGRAM_BOT_TOKEN=123456:ABC-your-bot-token
+TELEGRAM_WEBHOOK_SECRET=generate-a-long-random-string
+GITHUB_TOKEN=ghp_your-pat-with-repo-scope
+OWNER_CLAIM_CODE=generate-a-short-claim-code
+CF_API_TOKEN=optional-scoped-token-for-build-status

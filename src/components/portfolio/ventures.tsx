@@ -2,13 +2,12 @@
 
 import { Fragment } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { sections, ventures } from "@/lib/portfolio-data";
+import type { Venture } from "@/lib/portfolio-data";
+import { usePortfolio } from "@/components/live-content";
 import { VentureMark } from "@/components/icons/brand-marks";
 import { SectionHeading } from "./section-heading";
 import { Reveal } from "./reveal";
 import { Stamp } from "./corners";
-
-type Venture = (typeof ventures)[number];
 
 /* Outbound name link — plain text when a venture has no href */
 function VentureName({
@@ -67,6 +66,7 @@ function VentureMeta({ venture }: { venture: Venture }) {
 }
 
 export function Ventures() {
+  const { sections, ventures } = usePortfolio();
   return (
     <section id="ventures" className="scroll-mt-24" aria-label="Ventures">
       <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-8 md:py-32">

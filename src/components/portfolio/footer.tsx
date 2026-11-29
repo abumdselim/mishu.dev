@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { heroIntro, navItems, profile } from "@/lib/portfolio-data";
+import { usePortfolio } from "@/components/live-content";
 
 export function Footer() {
+  const { heroIntro, navItems, profile } = usePortfolio();
   return (
     <footer className="mt-auto border-t border-border">
       <div className="mx-auto w-full max-w-6xl px-5 py-12 md:px-8">

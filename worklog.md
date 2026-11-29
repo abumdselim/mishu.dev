@@ -505,3 +505,23 @@ Work Log:
 Stage Summary:
 - Menu v2 shipped: butter morph (no per-frame blur recompute, synced sheet curve, snappier stagger) + desktop panel filled with real content (socials directory + location/status) — no more dead space inside or beside the panel
 - Live version 2ca0f7a9 on mishu.dev, verified open/close on both viewports
+
+---
+Task ID: bot-v3-live-direct
+Agent: Main agent (Z.ai)
+Task: Rebuild the personal Telegram bot as v3 — live-direct control (KV first, no GitHub dependency), web control panel behind Cloudflare Access, uptime monitoring, media archive, backups; worker code moved into the repo
+
+Work Log:
+- Discovery: site serves from Workers static assets (mishu-site, custom domains mishu.dev/www), previous bot (ad-hoc v2) edited content/*.json via GitHub commits only; BOT_KV / mishu-bot-db (notes, bookmarks, reminders, uptime tables) / mishu-media R2 already provisioned; owner id 8414926360 recovered from prior session KV
+- Architecture decision: Telegram content edits write to KV (live:portfolio, live:posts, live:meta) served same-origin by a new site-worker script at /api/live-content (run_worker_first for /api/*), so control goes live in seconds with no rebuild; every write mirrors to GitHub content/*.json as version history (queued retry if GitHub fails); rebuilds bake the same values into the static export
+- New bot worker v3 in bot/ (TypeScript, zero runtime deps, wrangler 4.169 "id" schema for KV): command registry (17 commands, English, emoji-free), session flows (content set, post publish/edit/delete, notes, restore confirm), admin gate via KV owner + /claim recovery code, GitHub contents-API mirror with author abumdselim + noreply email, media auto-archive to R2 (public /media/* serving), backups (/backup now/list/restore), uptime monitoring cron (every 15 min + instant down/recovery alerts + daily 09:00 Asia/Dhaka digest), personal app stats via mishu-app-db, AI assistant slot (OpenAI-compatible, activates on AI_API_TOKEN secret), web dashboard at bot.mishu.dev/dashboard (HMAC magic link via /dashboard command + session cookie)
+- Site overlay: LiveContentProvider (fetch /api/live-content on mount, static fallback) + usePortfolio/usePosts hooks wired into hero, navbar, side-rail, about, experience, ventures, skills, writing, contact, marquee, footer; blog/[slug] split into server page (SEO/static params) + client BlogPostView that prefers live posts
+- Fixed en route: block-comment "*/15" termination in monitor.ts, workers-types v5 peer conflict, R2 list iteration, session store typing, findCommand now parses only the first token (was matching whole text, silently dropping "/content set ...")
+- Provisioning: KV binding fixed on both workers (both -> BOT_KV da17a0e9), stray auto-provisioned namespaces deleted, secrets set (TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, GITHUB_TOKEN, OWNER_CLAIM_CODE, CF_API_TOKEN read-only), webhook live at bot.mishu.dev/webhook with secret header (403 on mismatch verified), owner registered, menu set via setMyCommands
+- Cloudflare Access enabled via API (org abumdselim.cloudflareaccess.com), self_hosted app "Mishu Control Panel" on bot.mishu.dev/dashboard, two allow policies (sayhimishu@gmail.com, selimabumd@gmail.com, One-time PIN); /dashboard now 302s to the Access login
+- E2E verified: /content set heroIntro.cta.status -> KV updated + /api/live-content serves it + GitHub mirror commit 9ec18b9; dashboard unauthorized -> 401, actions -> 401 json; media 404; webhook wrong-secret 403
+
+Stage Summary:
+- Live-direct control shipped: Telegram edits reach mishu.dev within seconds via KV overlay; GitHub is version history, never a dependency
+- mishu-bot v3 deployed (versions 0ec04f1f) with cron monitoring; mishu-site serves /api/live-content (version 9597f898 -> replaced by repo build after push)
+- Panel: https://bot.mishu.dev/dashboard behind Access OTP for the two owner emails; Telegram magic-link break-glass intact

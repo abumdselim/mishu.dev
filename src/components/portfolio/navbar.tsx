@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { heroIntro, navItems, pillSocials, profile, socials } from "@/lib/portfolio-data";
+import { usePortfolio } from "@/components/live-content";
 import { TechIcon } from "@/components/icons/tech-icon";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -23,6 +23,7 @@ function IdentityBar({
   onNavigate?: () => void;
   compactName?: boolean;
 }) {
+  const { profile, pillSocials } = usePortfolio();
   return (
     <div className="flex h-12 w-full items-center justify-between md:h-16">
       {/* Identity — click goes home, nothing else; image cannot be saved/dragged */}
@@ -171,6 +172,7 @@ function useCompactName() {
 }
 
 export function Navbar() {
+  const { heroIntro, navItems, profile, socials } = usePortfolio();
   const [open, setOpen] = React.useState(false);
   const compactName = useCompactName();
 

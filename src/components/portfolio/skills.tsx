@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { sections, skillGroups } from "@/lib/portfolio-data";
+import { usePortfolio } from "@/components/live-content";
 import { SectionHeading } from "./section-heading";
 import { Reveal } from "./reveal";
 import { TechIcon, techIconTitle } from "@/components/icons/tech-icon";
 import { Corners } from "./corners";
 
 export function Skills() {
+  const { sections, skillGroups } = usePortfolio();
   const [activeTab, setActiveTab] = React.useState(0);
   const activeGroup = skillGroups[activeTab] || skillGroups[0];
 

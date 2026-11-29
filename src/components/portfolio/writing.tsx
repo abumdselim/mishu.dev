@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { posts } from "@/lib/blog-posts";
-import { sections } from "@/lib/portfolio-data";
+import { usePortfolio, usePosts } from "@/components/live-content";
 import { SectionHeading } from "./section-heading";
 import { Reveal } from "./reveal";
 import { ArrowUpRight } from "lucide-react";
 
 export function Writing() {
+  const { sections } = usePortfolio();
+  const posts = usePosts();
   const featured = posts[0];
   const rest = posts.slice(1);
 

@@ -4,12 +4,13 @@ import * as React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
-import { profile, sections, socials } from "@/lib/portfolio-data";
+import { usePortfolio } from "@/components/live-content";
 import { Reveal } from "./reveal";
 import { Corners } from "./corners";
 import { TechIcon } from "@/components/icons/tech-icon";
 
 export function Contact() {
+  const { profile, sections, socials } = usePortfolio();
   const [copied, setCopied] = React.useState(false);
 
   const copyEmail = async () => {

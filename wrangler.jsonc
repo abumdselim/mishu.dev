@@ -10,12 +10,15 @@
 // Custom domains mishu.dev + www.mishu.dev are attached to this Worker
 // (Workers & Pages -> mishu-site -> Domains) and persist across deploys.
 //
-// Site content lives in content/portfolio.json + content/blog-posts.json —
-// the personal bot (@the1dererbot) edits those files and commits; a build
-// picks the changes up automatically.
+// LIVE CONTENT: the personal bot (@the1dererbot, worker `mishu-bot`, code in
+// bot/) writes content edits into the shared KV namespace; site-worker/index.ts
+// serves them at /api/live-content and the site's client overlay applies them
+// within seconds — Telegram control goes live directly, no rebuild, no GitHub.
+// Rebuilds (from GitHub pushes) bake the same content into the static export.
 {
   "name": "mishu-site",
   "compatibility_date": "2026-10-01",
+  "main": "site-worker/index.ts",
   "build": {
     "command": "npm install && CF_EXPORT=1 npm run build:cf",
     "watch_dir": ["src", "content", "public"]
@@ -23,6 +26,13 @@
   "assets": {
     "directory": "./out",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
   },
+  "kv_namespaces": [
+    {
+      "binding": "LIVE_KV",
+      "id": "da17a0e9b37f4a1697bae4fa31b18907"
+    }
+  ],
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { profile } from "@/lib/portfolio-data";
+import { usePortfolio } from "@/components/live-content";
 
 /* Fixed desktop side rail — vertical wordmark + decorative hairline */
 export function SideRail() {
+  const { profile } = usePortfolio();
   return (
     <aside
       aria-hidden="true"

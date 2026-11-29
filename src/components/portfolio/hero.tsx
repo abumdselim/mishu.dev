@@ -5,15 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { heroIntro, heroPlate, profile } from "@/lib/portfolio-data";
+import { usePortfolio } from "@/components/live-content";
 import { EASE } from "./reveal";
 import { Corners } from "./corners";
 
-/* The headline sequence — line 2's tail ("Pied Crested Cuckoo") sings in maroon. */
-const HEADLINE_LINES: { text: string; accentFrom?: number }[] = [
-  { text: heroIntro.aliasLines[0] },
-  { text: heroIntro.aliasLines[1], accentFrom: 5 },
-];
+type HeadlineLine = { text: string; accentFrom?: number };
 
 /* Typewriter headline — ONE caret for the whole h1 (the old version rendered a
    permanent caret per line, so two bars blinked on screen forever). Now: the
@@ -23,7 +19,7 @@ const HEADLINE_LINES: { text: string; accentFrom?: number }[] = [
    Every line always renders its caret (transparent while inactive) so line
    boxes are reserved from the first paint — nothing below ever jumps.
    Reduced-motion users get the full headline instantly, caret-free. */
-function TypewriterHeadline({ lines }: { lines: typeof HEADLINE_LINES }) {
+function TypewriterHeadline({ lines }: { lines: HeadlineLine[] }) {
   const flat = React.useMemo(
     () =>
       lines.flatMap((line, li) =>
@@ -129,6 +125,18 @@ function TypewriterHeadline({ lines }: { lines: typeof HEADLINE_LINES }) {
 }
 
 export function Hero() {
+  const { heroIntro, heroPlate, profile } = usePortfolio();
+
+  /* The headline sequence — line 2's tail ("Pied Crested Cuckoo") sings in
+     maroon. Computed from live content so Telegram edits flow into the hero. */
+  const headlineLines = React.useMemo<HeadlineLine[]>(
+    () => [
+      { text: heroIntro.aliasLines[0] },
+      { text: heroIntro.aliasLines[1], accentFrom: 5 },
+    ],
+    [heroIntro],
+  );
+
   const sectionRef = React.useRef<HTMLElement>(null);
 
   const onMouseMove = React.useCallback((e: React.MouseEvent) => {
@@ -182,7 +190,7 @@ export function Hero() {
               className="font-display text-[clamp(2.6rem,6vw,4.75rem)] font-bold leading-[1.08] tracking-[-0.03em]"
               aria-label="A Wanderer — Or a Pied Crested Cuckoo"
             >
-              <TypewriterHeadline lines={HEADLINE_LINES} />
+              <TypewriterHeadline lines={headlineLines} />
             </h1>
 
             <motion.div

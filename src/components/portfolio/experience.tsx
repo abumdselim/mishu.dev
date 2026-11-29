@@ -3,7 +3,7 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
-import { experience, sections } from "@/lib/portfolio-data";
+import { usePortfolio } from "@/components/live-content";
 import { SectionHeading } from "./section-heading";
 import { Reveal, EASE } from "./reveal";
 import { TechIcon, techIconTitle } from "@/components/icons/tech-icon";
@@ -22,6 +22,7 @@ const ROLE_COL_SPAN: Record<number, string> = {
 };
 
 export function Experience() {
+  const { experience, sections } = usePortfolio();
   const [openKey, setOpenKey] = React.useState<string | null>(
     experience[0]?.company ?? null
   );
