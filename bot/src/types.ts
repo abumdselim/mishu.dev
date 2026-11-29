@@ -9,6 +9,9 @@ export type Env = {
   GITHUB_TOKEN: string;
   OWNER_CLAIM_CODE: string;
   CF_API_TOKEN?: string;
+  // Optional fallback passcode for the mini app gate when the full app
+  // has no pinHash in AppSettings (normal path reads AppSettings).
+  APP_PASSCODE?: string;
 
   // Vars
   GITHUB_REPO: string;
@@ -30,8 +33,11 @@ export type Env = {
   // public-URL subrequests to the zone apex would hit the site worker).
   APP?: Fetcher;
 
-  // Optional AI provider (OpenAI-compatible)
+  // Optional AI provider (OpenAI-compatible). AI_API_TOKEN is the
+  // documented secret name in /ai setup instructions; AI_API_KEY kept
+  // as an accepted alias.
   AI_API_KEY?: string;
+  AI_API_TOKEN?: string;
   AI_BASE_URL?: string;
   AI_MODEL?: string;
 };

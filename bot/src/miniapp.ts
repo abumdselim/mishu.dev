@@ -4,7 +4,12 @@
    The mini app page is served at https://bot.mishu.dev/app and every
    API call under /api/app/* authenticates with the Telegram initData
    blob: HMAC-SHA256 verified against the bot token (official Telegram
-   Web App spec), then gated to the single registered owner.
+   Web App spec), then gated to the single registered owner. On top of
+   the Telegram identity every data route requires the PASSCODE — the
+   same passcode the full app (mishu.dev/app) uses, verified against
+   the PBKDF2 hash in AppSettings.pinHash. A successful unlock issues
+   a short-lived HMAC token (X-App-Unlock) bound to the owner id and
+   to the current pinHash, so changing the passcode revokes sessions.
 
    Data planes:
    - Diary entries + expenses  -> APP_DB (mishu-app-db, shared with the
@@ -115,6 +120,191 @@ async function readJson<T>(request: Request): Promise<T | null> {
   }
 }
 
+/* --------------------------- passcode gate --------------------------- */
+
+// The full personal app stores its passcode as a PBKDF2 verification
+// hash in APP_DB.AppSettings.pinHash with the format
+//   pbkdf2$<iterations>$<base64 salt>$<base64 hash>
+// (salt 16 bytes, hash 32 bytes, standard or URL-safe base64, no
+// padding). Verifying against it means the mini app unlocks with the
+// SAME passcode as mishu.dev/app while never learning the passcode.
+// Because implementations vary in details that cannot be inferred
+// from the hash alone (PRF used with a 32-byte output, salt passed
+// as decoded bytes vs as the literal string), a small compatibility
+// matrix is tried on failure. Unlock attempts are rate limited in KV.
+
+const UNLOCK_TTL_S = 8 * 3600; // unlock token lifetime
+const UNLOCK_MAX_ATTEMPTS = 5; // per window
+const UNLOCK_WINDOW_S = 15 * 60; // attempt window
+const ATTEMPTS_KEY = (userId: number) => `miniapp:unlockattempts:${userId}`;
+
+function bytesToB64(b: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
+  return btoa(bin).replace(/=+$/, "");
+}
+
+function b64ToBytes(s: string): Uint8Array | null {
+  const norm = s.replace(/-/g, "+").replace(/_/g, "/");
+  try {
+    const bin = atob(norm + "=".repeat((4 - (norm.length % 4)) % 4));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+function hexOf(b: Uint8Array): string {
+  return Array.from(b)
+    .map((x) => x.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  const ab = new TextEncoder().encode(a);
+  const bb = new TextEncoder().encode(b);
+  if (ab.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i++) diff |= ab[i] ^ bb[i];
+  return diff === 0;
+}
+
+async function sha256Hex(s: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return hexOf(new Uint8Array(d));
+}
+
+async function pbkdf2Bits(
+  passcode: string,
+  salt: BufferSource,
+  iterations: number,
+  bits: number,
+  algo: "SHA-1" | "SHA-256" | "SHA-384" | "SHA-512"
+): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(passcode), "PBKDF2", false, ["deriveBits"]);
+  const out = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: algo, salt, iterations }, key, bits);
+  return new Uint8Array(out);
+}
+
+async function verifyPinHash(pinHash: string, passcode: string): Promise<boolean> {
+  const parts = pinHash.split("$");
+  if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
+  const iterations = Number(parts[1]);
+  const saltB64 = parts[2];
+  const want = b64ToBytes(parts[3]);
+  if (!Number.isFinite(iterations) || iterations < 1 || iterations > 5_000_000 || !saltB64 || !want || !want.length)
+    return false;
+
+  // PRF implied by the derived length (32 bytes = SHA-256, 48 = SHA-384,
+  // 64 = SHA-512); a 32-byte output with SHA-1 is also covered.
+  const bits = want.length * 8;
+  const algos: ("SHA-256" | "SHA-384" | "SHA-512" | "SHA-1")[] =
+    bits === 256 ? ["SHA-256", "SHA-1"] : bits === 384 ? ["SHA-384"] : bits === 512 ? ["SHA-512"] : ["SHA-256"];
+  const saltBytes = b64ToBytes(saltB64);
+  const saltVariants: (BufferSource | null)[] = [saltBytes, new TextEncoder().encode(saltB64)];
+
+  const gotB64 = bytesToB64(want);
+  for (const algo of algos) {
+    for (const salt of saltVariants) {
+      if (!salt) continue;
+      try {
+        const got = await pbkdf2Bits(passcode, salt, iterations, bits, algo);
+        if (timingSafeEqual(bytesToB64(got), gotB64)) return true;
+      } catch {
+        // try the next variant
+      }
+    }
+  }
+  return false;
+}
+
+// pinHash the tokens are bound to: the app pin, falling back to the
+// optional APP_PASSCODE secret when the app has no pin configured.
+async function gatePinHash(env: Env): Promise<string | null> {
+  const row = await env.APP_DB.prepare("SELECT pinHash FROM AppSettings WHERE id = 'main'")
+    .first<{ pinHash: string | null }>();
+  if (row?.pinHash) return row.pinHash;
+  return env.APP_PASSCODE ? `secret$1$${await sha256Hex(env.APP_PASSCODE)}` : null;
+}
+
+async function unlockTokenFor(pinHash: string, userId: number): Promise<{ token: string; expiresAt: number }> {
+  const exp = Math.floor(Date.now() / 1000) + UNLOCK_TTL_S;
+  const key = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("mishu-miniapp-unlock|" + pinHash));
+  const cryptoKey = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(`${userId}|${exp}`));
+  return { token: `${exp}.${hexOf(new Uint8Array(sig))}`, expiresAt: exp };
+}
+
+async function verifyUnlockToken(token: string, pinHash: string, userId: number): Promise<boolean> {
+  const dot = token.indexOf(".");
+  if (dot <= 0) return false;
+  const exp = Number(token.slice(0, dot));
+  if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return false;
+  const key = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("mishu-miniapp-unlock|" + pinHash));
+  const cryptoKey = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(`${userId}|${exp}`));
+  return timingSafeEqual(token.slice(dot + 1), hexOf(new Uint8Array(sig)));
+}
+
+type AttemptState = { count: number; resetAt: number };
+
+async function registerFailedAttempt(env: Env, userId: number): Promise<number> {
+  const st = (await env.KV.get<AttemptState>(ATTEMPTS_KEY(userId), "json")) ?? null;
+  const now = Date.now();
+  const state: AttemptState =
+    st && st.resetAt > now ? { count: st.count + 1, resetAt: st.resetAt } : { count: 1, resetAt: now + UNLOCK_WINDOW_S * 1000 };
+  const ttl = Math.max(60, Math.ceil((state.resetAt - now) / 1000));
+  await env.KV.put(ATTEMPTS_KEY(userId), JSON.stringify(state), { expirationTtl: ttl });
+  return Math.max(0, UNLOCK_MAX_ATTEMPTS - state.count);
+}
+
+async function clearAttempts(env: Env, userId: number): Promise<void> {
+  await env.KV.delete(ATTEMPTS_KEY(userId));
+}
+
+async function handleUnlock(request: Request, env: Env, user: MiniUser): Promise<Response> {
+  const body = await readJson<{ passcode?: string }>(request);
+  const passcode = (body?.passcode ?? "").trim();
+  if (!passcode) return j({ ok: false, error: "passcode required" }, 400);
+
+  const pinHash = await gatePinHash(env);
+  if (!pinHash)
+    return j({ ok: false, error: "No passcode is configured yet. Set one in the full app settings first." }, 500);
+
+  const st = (await env.KV.get<AttemptState>(ATTEMPTS_KEY(user.id), "json")) ?? null;
+  const now = Date.now();
+  if (st && st.resetAt > now && st.count >= UNLOCK_MAX_ATTEMPTS) {
+    const mins = Math.max(1, Math.ceil((st.resetAt - now) / 60000));
+    return j({ ok: false, error: `Too many wrong attempts. Try again in ${mins} min.`, locked: true }, 429);
+  }
+
+  let ok = false;
+  if (pinHash.startsWith("secret$")) {
+    // Fallback gate (APP_PASSCODE secret): compare SHA-256 digests.
+    ok = timingSafeEqual(await sha256Hex(passcode), pinHash.split("$")[2] ?? "");
+  } else {
+    ok = await verifyPinHash(pinHash, passcode);
+  }
+
+  if (!ok) {
+    const left = await registerFailedAttempt(env, user.id);
+    return j(
+      {
+        ok: false,
+        error: left > 0 ? `Wrong passcode. ${left} attempt${left === 1 ? "" : "s"} left.` : "Too many wrong attempts. Locked for 15 minutes.",
+        attemptsLeft: left,
+      },
+      401
+    );
+  }
+
+  await clearAttempts(env, user.id);
+  const { token, expiresAt } = await unlockTokenFor(pinHash, user.id);
+  return j({ ok: true, token, expiresAt, ttlSeconds: UNLOCK_TTL_S });
+}
+
 /* ------------------------------- router ------------------------------- */
 
 export async function handleMiniAppApi(request: Request, env: Env): Promise<Response> {
@@ -122,10 +312,22 @@ export async function handleMiniAppApi(request: Request, env: Env): Promise<Resp
   const path = url.pathname;
   const method = request.method;
 
-  // Every route requires verified initData + owner. The page shell
+  // Layer 1: verified Telegram identity, owner only. The page shell
   // (HTML) is public but contains no data; data routes gate here.
   const user = await appUser(request, env);
   if (!user) return j({ ok: false, error: "owner only" }, 403);
+
+  // Layer 2: the passcode. /api/app/unlock verifies the passcode (the
+  // same one as the full app) and issues a short-lived token; every
+  // other route requires that token on top of the signed identity.
+  if (path === "/api/app/unlock" && method === "POST") {
+    return handleUnlock(request, env, user);
+  }
+  const pinHash = await gatePinHash(env);
+  const unlock = request.headers.get("X-App-Unlock") ?? "";
+  if (!pinHash || !unlock || !(await verifyUnlockToken(unlock, pinHash, user.id))) {
+    return j({ ok: false, error: "passcode required", passcodeRequired: true }, 401);
+  }
 
   /* ------------------------------ bootstrap ------------------------------ */
 

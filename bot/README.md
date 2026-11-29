@@ -38,11 +38,24 @@ keeps serving its last-known content without interruption.
 ## Telegram Mini App — Mishu Diary
 
 The chat menu button (and `/app`) opens **https://bot.mishu.dev/app** inside
-Telegram: a private, mobile-first personal app. No passcode needed inside
-Telegram — the page sends the signed `initData` blob to `/api/app/*`, the
-worker verifies the HMAC per the Telegram Web App spec (secret =
-`HMAC("WebAppData", bot_token)`, data-check-string from decoded fields),
-checks freshness (24 h) and gates everything to the single registered owner.
+Telegram: a private, mobile-first personal app. Two security layers protect
+it:
+
+1. **Telegram identity** — the page sends the signed `initData` blob to
+   `/api/app/*`, the worker verifies the HMAC per the Telegram Web App spec
+   (secret = `HMAC("WebAppData", bot_token)`, data-check-string from decoded
+   fields), checks freshness (24 h) and gates everything to the single
+   registered owner.
+2. **Passcode** — the same passcode as the full app (mishu.dev/app). The
+   worker verifies it against the PBKDF2 hash in `AppSettings.pinHash`
+   (format `pbkdf2$<iter>$<b64 salt>$<b64 hash>`, PRF and salt handling
+   auto-detected) without ever storing or seeing the passcode. A successful
+   unlock issues an 8-hour HMAC token (header `X-App-Unlock`, kept in
+   `sessionStorage`) bound to the owner id AND to the current pinHash —
+   changing the passcode revokes every issued token. Wrong attempts are
+   rate limited in KV (5 per 15 minutes). Outside Telegram the app stays
+   closed even with the passcode: the signed owner identity is required
+   first.
 
 Tabs and their data planes:
 
@@ -86,6 +99,7 @@ Cron triggers are configured in `wrangler.jsonc` (`*/15 * * * *` checks and
 | `OWNER_CLAIM_CODE` | `/claim` recovery code |
 | `CF_API_TOKEN` | Optional, read-only account token |
 | `AI_API_TOKEN` | Optional, enables `/ai` (OpenAI-compatible) |
+| `APP_PASSCODE` | Optional, mini app passcode fallback when the full app has no pin set |
 
 ## Web dashboard auth
 

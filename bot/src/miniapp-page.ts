@@ -4,10 +4,14 @@
 
    Single-file, dependency-free UI. Telegram injects the signed
    initData into the webview; the page forwards it verbatim to
-   /api/app/* which verifies the HMAC server-side. English only,
-   emoji-free by design. Tabs: Diary, Reminders, Money, Notes,
-   Links, Status. Diary entries and expenses live in APP_DB (shared
-   with the full app); reminders/notes/links in the bot database.
+   /api/app/* which verifies the HMAC server-side. On top of the
+   Telegram identity the app is PASSCODE-protected: the passcode is
+   the same one as the full app, verified against the PBKDF2 hash in
+   the app database; a short-lived unlock token (sessionStorage) is
+   then sent with every request. English only, emoji-free by design.
+   Tabs: Diary, Reminders, Money, Notes, Links, Status. Diary entries
+   and expenses live in APP_DB (shared with the full app);
+   reminders/notes/links in the bot database.
    ================================================================== */
 
 import type { Env } from "./types";
@@ -117,6 +121,14 @@ export function renderMiniApp(env: Env): Response {
   <h1>Restricted access</h1>
   <p>This space is bound to the owner account of the bot. Your Telegram identity could not be verified as the owner.</p>
   <button id="lock-close">Close</button>
+</div>
+
+<div id="pass" class="lock">
+  <h1>Passcode required</h1>
+  <p>Enter the same passcode you use in the full app. The diary stays locked until the passcode is verified.</p>
+  <input id="pass-input" type="password" inputmode="numeric" autocomplete="off" placeholder="Passcode" maxlength="64" style="max-width:220px;margin:0 auto 10px;text-align:center;letter-spacing:0.25em">
+  <div id="pass-err" class="hint" style="color:#ff8a80;min-height:16px"></div>
+  <button id="pass-unlock">Unlock</button>
 </div>
 
 <div id="app" class="hidden">
@@ -275,10 +287,13 @@ export function renderMiniApp(env: Env): Response {
     opt = opt || {};
     return fetch(path, {
       method: opt.method || "GET",
-      headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": initData },
+      headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": initData, "X-App-Unlock": unlockTok },
       body: opt.body ? JSON.stringify(opt.body) : undefined
     }).then(function (r) {
       return r.json().then(function (x) { return { status: r.status, data: x }; });
+    }).then(function (res) {
+      if (res.status === 401 && res.data && res.data.passcodeRequired) showPass();
+      return res;
     }).catch(function () { return { status: 0, data: { ok: false, error: "network" } }; });
   }
   function fmtDate(iso) {
@@ -296,22 +311,81 @@ export function renderMiniApp(env: Env): Response {
   var SITE_URL = "https://mishu.dev";
   var BOT_URL = location.origin;
 
+  /* ---------- unlock token ---------- */
+  var unlockTok = "";
+  try { unlockTok = sessionStorage.getItem("md-unlock") || ""; } catch (e) { unlockTok = ""; }
+  function storeUnlock(tok) {
+    unlockTok = tok;
+    try { sessionStorage.setItem("md-unlock", tok); } catch (e) {}
+  }
+  function showPass() {
+    storeUnlock("");
+    $("app").className = "hidden";
+    $("lock").className = "lock";
+    $("pass").className = "lock show";
+    try { if (WA) WA.disableVerticalSwipes && WA.disableVerticalSwipes(); } catch (e) {}
+    setTimeout(function () { var el = $("pass-input"); if (el && el.focus) el.focus(); }, 80);
+  }
+  function showIdentityLock() {
+    $("app").className = "hidden";
+    $("pass").className = "lock";
+    $("lock").className = "lock show";
+    try { if (WA) WA.disableVerticalSwipes && WA.disableVerticalSwipes(); } catch (e) {}
+  }
+  function unlockRequest() {
+    var btn = $("pass-unlock");
+    var pc = $("pass-input").value;
+    if (!pc) { $("pass-err").textContent = "Enter the passcode."; return; }
+    btn.disabled = true; btn.textContent = "Verifying...";
+    fetch("/api/app/unlock", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": initData },
+      body: JSON.stringify({ passcode: pc })
+    }).then(function (r) {
+      return r.json().then(function (x) { return { status: r.status, data: x }; });
+    }).then(function (res) {
+      btn.disabled = false; btn.textContent = "Unlock";
+      if (res.status === 200 && res.data && res.data.ok && res.data.token) {
+        storeUnlock(res.data.token);
+        $("pass-err").textContent = "";
+        $("pass").className = "lock";
+        $("pass-input").value = "";
+        try { if (WA && WA.HapticFeedback) WA.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+        bootApp();
+      } else {
+        $("pass-err").textContent = (res.data && res.data.error) || ("Unlock failed (" + res.status + ").");
+        $("pass-input").value = "";
+        try { var el = $("pass-input"); if (el && el.focus) el.focus(); } catch (e) {}
+        try { if (WA && WA.HapticFeedback) WA.HapticFeedback.notificationOccurred("error"); } catch (e) {}
+      }
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "Unlock";
+      $("pass-err").textContent = "Network error. Try again.";
+    });
+  }
+  $("pass-unlock").addEventListener("click", unlockRequest);
+  $("pass-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); unlockRequest(); } });
+
   /* ---------- bootstrap ---------- */
   var boot = null;
-  api("/api/app/bootstrap").then(function (res) {
-    if (res.status !== 200 || !res.data || !res.data.ok) {
-      $("app").className = "hidden";
-      $("lock").className = "lock show";
-      try { if (WA) WA.disableVerticalSwipes && WA.disableVerticalSwipes(); } catch (e) {}
-      return;
-    }
-    boot = res.data;
-    $("app").className = "";
-    $("who").textContent = boot.app.userName || boot.user.name || "owner";
-    $("ver").textContent = "mishu-bot v" + boot.version + " - Telegram mini app";
-    renderStatus();
-    loadAll();
-  });
+  function bootApp() {
+    api("/api/app/bootstrap").then(function (res) {
+      if (res.status === 200 && res.data && res.data.ok) {
+        boot = res.data;
+        $("app").className = "";
+        $("lock").className = "lock";
+        $("pass").className = "lock";
+        $("who").textContent = boot.app.userName || boot.user.name || "owner";
+        $("ver").textContent = "mishu-bot v" + boot.version + " - Telegram mini app";
+        renderStatus();
+        loadAll();
+        return;
+      }
+      if (res.status === 401 && res.data && res.data.passcodeRequired) showPass();
+      else showIdentityLock();
+    });
+  }
+  bootApp();
 
   function loadAll() {
     loadDiary(); loadReminders(); loadExpenses(); loadNotes(); loadBookmarks();

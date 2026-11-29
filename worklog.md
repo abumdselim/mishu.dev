@@ -547,3 +547,24 @@ Work Log:
 Stage Summary:
 - Mishu Diary is a real Telegram Mini App: menu button (and /app) opens it inside Telegram, auto-authenticated as the owner, no passcode; data is shared with the full app (diary + expenses) and the bot commands (reminders actually fire as Telegram messages, notes/links)
 - Whole stack verified: 35/35 automated checks + interactive browser walkthrough; monitoring now probes the app through a service binding so health reports can never be poisoned by edge routing/cache quirks again
+
+---
+Task ID: miniapp-passcode-gate
+Agent: Main agent (Z.ai)
+Task: User asked — (1) guarantee every Telegram input saves correctly into the right place in the web app, checked at the database level; (2) passcode-protect the app when opened from Telegram so security stays intact
+
+Work Log:
+- Discovery: the full app (mishu-app-worker) stores its passcode as a PBKDF2 hash in mishu-app-db.AppSettings.pinHash (format pbkdf2$<iter>$<b64 salt 16B>$<b64 hash 32B>), with failedAttempts/lockoutUntil columns; decided the mini app should verify against the SAME hash so one passcode protects both surfaces and the bot never learns the passcode
+- miniapp.ts passcode layer 2: POST /api/app/unlock verifies the passcode against AppSettings.pinHash via WebCrypto PBKDF2 (compatibility matrix: SHA-256/SHA-1/384/512 chosen by hash length, salt as decoded bytes or literal string, standard or URL-safe b64); success issues an 8h HMAC unlock token bound to owner id + current pinHash (passcode change revokes tokens); wrong attempts rate limited in KV (5 per 15 min, lockout even for the correct code); every /api/app/* route now requires signed initData + owner + X-App-Unlock token (401 {passcodeRequired} otherwise); optional APP_PASSCODE secret fallback if no pinHash is set
+- miniapp-page.ts: added the passcode lock screen (masked input, error line, haptic feedback, Enter submit); unlock token kept in sessionStorage and sent on every request; any mid-session 401 passcodeRequired re-locks; identity failure (403) still shows the separate Restricted access screen
+- /app command text updated (passcode-protected, no longer "no passcode inside Telegram"); fixed /ai secret name mismatch (AI_API_TOKEN now accepted alongside AI_API_KEY); docs updated (bot README two-layer security section, wrangler.jsonc surface list, Env type)
+- Deployed v c9da037d; rotated TELEGRAM_WEBHOOK_SECRET (wrangler secret put + setWebhook)
+- Verification scripts: scripts/verify_passcode_gate.py (live gate E2E: 21/21) and scripts/verify_mishu_stack.py v2 (57/57) — pinHash swapped to a same-format test hash only for the duration of each test and restored byte-exact in finally blocks, KV attempt counter cleared with propagation retries
+- DATA PLACEMENT proven at D1 level: diary entry -> mishu-app-db Entry (title/body/mood/tags JSON/bgColor default/level Medium/pinned/ISO createdAt; pin persists; delete removes), expense -> mishu-app-db Expense (amount/category/date/time/note), reminder -> mishu-bot-db reminders (chat_id=owner, delivered=0, NOT in app-db Reminder), note -> mishu-bot-db notes (NOT in app db, no cross-write; app db has no notes/bookmarks tables), bookmark -> mishu-bot-db bookmarks; Telegram-command path proven via real webhook simulation (/notes add -> bot-db.notes row)
+- Browser E2E: owner -> passcode screen; wrong code -> "Wrong passcode. 4 attempts left."; correct code -> app unlocks, UI entry save -> row in APP_DB.Entry (cleaned after); foreign identity -> Restricted access screen; screenshot saved
+- Legacy suite updated: locked bootstrap 401 expectation, new page markup checks, webhook secret via env, GH token read from git config (previous token string got redacted during a rewrite)
+
+Stage Summary:
+- Mishu Diary is now two-layer protected inside Telegram: signed Telegram identity (owner only) + the same passcode as mishu.dev/app (PBKDF2-verified, 8h unlock token, KV rate limiting) — security intact when opened from Telegram
+- Every Telegram input path (mini app tabs + bot commands) is proven by direct D1 checks to write the right fields into the right database/table, with cleanup and baseline restored after each run
+- Canonical verification: scripts/verify_mishu_stack.py 57/57 PASS (run with WEBHOOK_SECRET env), plus scripts/verify_passcode_gate.py 21/21

@@ -9,12 +9,14 @@
 //   wrangler secret put GITHUB_TOKEN            -c bot/wrangler.jsonc
 //   wrangler secret put OWNER_CLAIM_CODE        -c bot/wrangler.jsonc
 //   wrangler secret put CF_API_TOKEN            -c bot/wrangler.jsonc  (optional: build status)
+//   wrangler secret put APP_PASSCODE            -c bot/wrangler.jsonc  (optional: mini app passcode fallback)
 //
 // Public surface:
 //   https://bot.mishu.dev/webhook            Telegram webhook (secret header)
 //   https://bot.mishu.dev/                   health probe
-//   https://bot.mishu.dev/app                Telegram mini app: Mishu Diary (initData-gated)
-//   https://bot.mishu.dev/api/app/*          mini app API (Telegram initData HMAC + owner gate)
+//   https://bot.mishu.dev/app                Telegram mini app: Mishu Diary
+//                                            (initData identity + full-app passcode gate)
+//   https://bot.mishu.dev/api/app/*          mini app API (initData HMAC + owner + passcode unlock token)
 //   https://bot.mishu.dev/media/<key>        public R2 media (cached)
 //   https://bot.mishu.dev/dashboard          control panel (Access / magic link)
 //   https://bot.mishu.dev/api/live-content   live content JSON (CORS)

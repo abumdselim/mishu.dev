@@ -32,7 +32,7 @@ export async function cmdApp(ctx: BotContext): Promise<void> {
       bold("Database (mishu-app-db)"),
       counts.join("\n"),
       "",
-      "The diary also opens inside Telegram: tap the menu button above the input field, or the button below. It signs you in automatically — no passcode inside Telegram.",
+      "The diary also opens inside Telegram: tap the menu button above the input field, or the button below. It verifies your Telegram identity automatically, then asks for the same passcode as the full app - data stays locked without it.",
     ].join("\n"),
     {
       keyboard: {
@@ -44,8 +44,8 @@ export async function cmdApp(ctx: BotContext): Promise<void> {
 
 export async function cmdAi(ctx: BotContext): Promise<void> {
   const { env, tg } = ctx;
-  const prompt = ctx.args.trim();
-  if (!env.AI_API_KEY) {
+  const apiKey = env.AI_API_KEY ?? env.AI_API_TOKEN;
+  if (!apiKey) {
     await tg.sendMessage(
       ctx.chatId,
       [
@@ -59,15 +59,16 @@ export async function cmdAi(ctx: BotContext): Promise<void> {
     );
     return;
   }
+  const prompt = ctx.args.trim();
   if (!prompt) {
-    await tg.sendMessage(ctx.chatId, `Usage: ${code("/ai <prompt>")}`);
+    await ctx.tg.sendMessage(ctx.chatId, `Usage: ${code("/ai <prompt>")}`);
     return;
   }
   const base = (env.AI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/$/, "");
   const model = env.AI_MODEL ?? "gpt-4o-mini";
   const res = await fetch(`${base}/chat/completions`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.AI_API_KEY}` },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
       model,
       messages: [
