@@ -15,7 +15,7 @@ else is ignored.
 | Media | send any photo/document, `/files list/url/delete` | Auto-archive to R2 `mishu-media`, served at `/media/*` |
 | Backups | `/backup now/list/restore` | Snapshot JSON into R2 |
 | Personal | `/notes`, `/bookmarks`, `/remind` | D1 `mishu-bot-db` (tables preserved from v2) |
-| Personal app | `/app` | `mishu-app-worker` health + `mishu-app-db` stats |
+| Personal app | `/app` + the menu button | Health + `mishu-app-db` stats, and the Mishu Diary mini app (see below) |
 | Web panel | `/dashboard` | bot.mishu.dev/dashboard behind Cloudflare Access |
 | AI | `/ai <prompt>` | Activates once `AI_API_TOKEN` secret is set |
 
@@ -34,6 +34,30 @@ The site worker (`site-worker/index.ts` at the repo root) serves
 `/api/live-content` from the same KV namespace; `src/components/live-content.tsx`
 overlays it onto every section on mount. If the bot or GitHub is down, the site
 keeps serving its last-known content without interruption.
+
+## Telegram Mini App — Mishu Diary
+
+The chat menu button (and `/app`) opens **https://bot.mishu.dev/app** inside
+Telegram: a private, mobile-first personal app. No passcode needed inside
+Telegram — the page sends the signed `initData` blob to `/api/app/*`, the
+worker verifies the HMAC per the Telegram Web App spec (secret =
+`HMAC("WebAppData", bot_token)`, data-check-string from decoded fields),
+checks freshness (24 h) and gates everything to the single registered owner.
+
+Tabs and their data planes:
+
+| Tab | Storage | Shared with |
+| --- | --- | --- |
+| Diary (entries: title, body, mood 0-5, tags, pin) | `mishu-app-db` `Entry` | The full app at mishu.dev/app |
+| Money (expenses, month total) | `mishu-app-db` `Expense` | The full app |
+| Reminders | `mishu-bot-db` `reminders` | Delivered by the bot cron as Telegram messages |
+| Notes, Links (bookmarks) | `mishu-bot-db` | `/notes`, `/bookmarks` commands |
+| Status (site/app health, live content meta, R2 media, shortcuts) | — | — |
+
+The app health probe uses a **service binding** to `mishu-app-worker`: a
+public-URL subrequest to `mishu.dev/app` from this worker would be routed
+through the zone's custom-domain worker (`mishu-site`) and see its static 404
+page instead of the app — external visitors are unaffected by this quirk.
 
 ## Commands reference
 

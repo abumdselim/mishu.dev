@@ -525,3 +525,25 @@ Stage Summary:
 - Live-direct control shipped: Telegram edits reach mishu.dev within seconds via KV overlay; GitHub is version history, never a dependency
 - mishu-bot v3 deployed (versions 0ec04f1f) with cron monitoring; mishu-site serves /api/live-content (version 9597f898 -> replaced by repo build after push)
 - Panel: https://bot.mishu.dev/dashboard behind Access OTP for the two owner emails; Telegram magic-link break-glass intact
+
+---
+Task ID: tg-miniapp-diary
+Agent: Main agent (Z.ai)
+Task: Open the personal diary/app inside Telegram as a Mini App, finish all pending items, and verify the whole stack end-to-end
+
+Work Log:
+- Confirmed owner identity from the gateway (ID 8414926360, @hellomishu) matches the KV-registered owner; no claim needed
+- Discovery: personal app = mishu-app-worker on zone route mishu.dev/app* (OpenNext + Prisma D1, passcode gate), tables Entry/Expense/Reminder/etc all empty; decided the Telegram path should be a purpose-built mini app served by mishu-bot sharing the same databases
+- Built mini app: bot/src/miniapp.ts (initData HMAC verification per Telegram spec with decoded data-check-string + 24h freshness + owner gate; /api/app/* routes: bootstrap, entries CRUD incl. pin, expenses, Telegram reminders, notes, bookmarks, media) and bot/src/miniapp-page.ts (single-file UI, telegram-web-app.js theme params, six tabs: Diary / Reminders / Money / Notes / Links / Status; English, emoji-free)
+- Diary entries and expenses write to mishu-app-db (visible in the full app); reminders/notes/links to mishu-bot-db (shared with /remind /notes /bookmarks commands); media listing via R2
+- Telegram config: setChatMenuButton default -> web_app "Open App" -> https://bot.mishu.dev/app; setMyDescription/setMyShortDescription; /app command now replies with an "Open Mishu Diary" web_app inline button; /help documents the menu button
+- Fixed en route: initData hash verification must build the data-check-string from URL-DECODED values (canonical spec) - initial raw-value variant would have rejected real Telegram initData too
+- Health probe bug found by the mini app status tab: worker subrequests to mishu.dev/app route through the zone custom-domain worker (mishu-site) and see its static 404, not mishu-app-worker (external traffic unaffected); also a transient app 404 page was edge-cached in some colos (cf-cache-status HIT, max-age=0 public). Fixes: service binding APP -> mishu-app-worker for probes (worker-to-worker, bypasses routing + cache), cache: "no-store" on all probes, one retry before declaring DOWN (checkTargetReliable), zone purge of the poisoned URLs
+- Rotated TELEGRAM_WEBHOOK_SECRET (set via wrangler + setWebhook); simulated /ping and /app updates through the real webhook (owner received both messages, /app carries the Open button)
+- Verification suite scripts/verify_mishu_stack.py: 35 checks, 35 PASS, 0 FAIL (getMe, webhook info/no errors, 17 commands, menu button, health, mini app page, webhook 403 on missing secret, dashboard locked (401/Access 302), media 404, live-content API, site 200, mini app bootstrap with signed initData, tampered/rejected identities 403, full CRUD + cleanup restoring baseline, webhook E2E, cron triggers, GitHub head)
+- Browser E2E via agent-browser with signed initData in the tgWebAppData hash: app authenticates, diary entry created/pinned/deleted through the UI, delete confirm dialog works, Status tab shows Site UP 200 / App UP 200 (service binding), notes/links counts correct after cleanup; screenshots saved (download/miniapp-diary.png, download/miniapp-status.png)
+- Cleaned leftover E2E rows from Nov 28 (note "E2E note v2", bookmark "E2E link"); docs updated (bot/README.md mini app section, wrangler.jsonc surface list)
+
+Stage Summary:
+- Mishu Diary is a real Telegram Mini App: menu button (and /app) opens it inside Telegram, auto-authenticated as the owner, no passcode; data is shared with the full app (diary + expenses) and the bot commands (reminders actually fire as Telegram messages, notes/links)
+- Whole stack verified: 35/35 automated checks + interactive browser walkthrough; monitoring now probes the app through a service binding so health reports can never be poisoned by edge routing/cache quirks again

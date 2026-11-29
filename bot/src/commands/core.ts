@@ -5,7 +5,7 @@
 
 import { claimOwner, isOwner, ownerId, setOwnerId } from "../auth";
 import { getPortfolio } from "../content";
-import { checkTarget } from "../monitor";
+import { checkTargetReliable as checkTarget } from "../monitor";
 import type { BotContext } from "../types";
 import { bold, code, escapeHtml } from "../types";
 import { commandList } from "../registry";
@@ -67,14 +67,14 @@ export async function cmdHelp(ctx: BotContext): Promise<void> {
     .map((c) => `${code("/" + c.name)} — ${c.description}`);
   await ctx.tg.sendMessage(
     ctx.chatId,
-    `${bold("Command reference")}\n\n${lines.join("\n")}\n\n${bold("Notes")}\n- Content edits go live on ${escapeHtml(ctx.env.SITE_URL)} within seconds (no rebuild needed).\n- Every edit is also committed to GitHub as version history.\n- Send any photo or document to archive it to R2 automatically.`
+    `${bold("Command reference")}\n\n${lines.join("\n")}\n\n${bold("Notes")}\n- Content edits go live on ${escapeHtml(ctx.env.SITE_URL)} within seconds (no rebuild needed).\n- Every edit is also committed to GitHub as version history.\n- Send any photo or document to archive it to R2 automatically.\n- The menu button above the input field opens Mishu Diary, the private in-Telegram app (${escapeHtml(ctx.env.BOT_URL + "/app")}).`
   );
 }
 
 export async function cmdStatus(ctx: BotContext): Promise<void> {
   const { env, tg } = ctx;
-  const site = await checkTarget(env.SITE_URL);
-  const app = await checkTarget(env.APP_URL);
+  const site = await checkTarget(env, env.SITE_URL);
+  const app = await checkTarget(env, env.APP_URL);
   const { meta } = await getPortfolio(env);
   const pendingSync = meta.syncPending ? " pending" : "";
 

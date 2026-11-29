@@ -17,6 +17,8 @@ import { parseValue } from "./content";
 import { confirmRestore } from "./commands/media";
 import { runChecks, deliverReminders, dailyDigest } from "./monitor";
 import { dashboardAuth, renderDashboard, handleDashboardAction, DashAuth } from "./dashboard";
+import { renderMiniApp } from "./miniapp-page";
+import { handleMiniAppApi } from "./miniapp";
 
 /* --------------------------- update pipeline --------------------------- */
 
@@ -200,6 +202,16 @@ export default {
       headers.set("Content-Type", contentTypeFor(key));
       headers.set("Cache-Control", "public, max-age=31536000, immutable");
       return new Response(obj.body, { headers });
+    }
+
+    // Telegram Mini App: diary / personal app opened inside Telegram.
+    // The page shell is public (no data inside); every data route under
+    // /api/app/* verifies signed Telegram initData + owner internally.
+    if (path === "/app" && request.method === "GET") {
+      return renderMiniApp(env);
+    }
+    if (path.startsWith("/api/app/")) {
+      return handleMiniAppApi(request, env);
     }
 
     // Dashboard actions (auth enforced inside).

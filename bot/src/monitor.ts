@@ -20,7 +20,8 @@ export type CheckResult = { target: string; url: string; up: boolean; status: nu
 export async function checkTarget(url: string): Promise<{ up: boolean; status: number | null; ms: number }> {
   const started = Date.now();
   try {
-    const res = await fetch(url, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(10000) });
+    // cache: "no-store" — never trust the edge cache for health.
+    const res = await fetch(url, { method: "GET", redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(10000) });
     const ms = Date.now() - started;
     const ok = res.status >= 200 && res.status < 400;
     return { up: ok, status: res.status, ms };
@@ -29,10 +30,39 @@ export async function checkTarget(url: string): Promise<{ up: boolean; status: n
   }
 }
 
+// Worker subrequests to the zone apex are routed through the custom-domain
+// worker (mishu-site) instead of the classic zone route mishu.dev/app* ->
+// mishu-app-worker, so a public-URL probe of the app from this worker sees
+// the site's static 404 page, not the app. The service binding bypasses
+// zone routing and the cache entirely: worker-to-worker, always the app.
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export async function checkTargetReliable(env: Env, url: string): Promise<{ up: boolean; status: number | null; ms: number }> {
+  const probe = async (): Promise<{ up: boolean; status: number | null; ms: number }> => {
+    if (env.APP && url === env.APP_URL) {
+      const started = Date.now();
+      try {
+        const res = await env.APP.fetch(new Request(url, { method: "GET", redirect: "manual" }));
+        const ms = Date.now() - started;
+        const ok = res.status >= 200 && res.status < 400;
+        return { up: ok, status: res.status, ms };
+      } catch {
+        return { up: false, status: null, ms: Date.now() - started };
+      }
+    }
+    return checkTarget(url);
+  };
+  const first = await probe();
+  if (first.up) return first;
+  await sleep(2500);
+  const second = await probe();
+  return second.up ? second : first;
+}
+
 export async function runChecks(env: Env, tg: TelegramAPIAdapter): Promise<CheckResult[]> {
   const results: CheckResult[] = [];
   for (const t of TARGETS()) {
-    const r = await checkTarget(t.url);
+    const r = await checkTargetReliable(env, t.url);
     results.push({ target: t.label, url: t.url, ...r });
     await env.DB.prepare(
       "INSERT INTO uptime_checks (target, up, status_code, response_ms, checked_at) VALUES (?, ?, ?, ?, ?)"
@@ -111,8 +141,8 @@ export async function dailyDigest(env: Env, tg: TelegramAPIAdapter): Promise<voi
   if (!ownerId) return;
   const chatId = Number(ownerId);
 
-  const site = await checkTarget(env.SITE_URL);
-  const app = await checkTarget(env.APP_URL);
+  const site = await checkTargetReliable(env, env.SITE_URL);
+  const app = await checkTargetReliable(env, env.APP_URL);
   const up = await uptimeStats(env);
   const meta = (await getPortfolio(env)).meta;
   const commits = await ghRecentCommits(env, 1);

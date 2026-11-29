@@ -13,6 +13,8 @@
 // Public surface:
 //   https://bot.mishu.dev/webhook            Telegram webhook (secret header)
 //   https://bot.mishu.dev/                   health probe
+//   https://bot.mishu.dev/app                Telegram mini app: Mishu Diary (initData-gated)
+//   https://bot.mishu.dev/api/app/*          mini app API (Telegram initData HMAC + owner gate)
 //   https://bot.mishu.dev/media/<key>        public R2 media (cached)
 //   https://bot.mishu.dev/dashboard          control panel (Access / magic link)
 //   https://bot.mishu.dev/api/live-content   live content JSON (CORS)
@@ -49,6 +51,16 @@
       "binding": "APP_DB",
       "database_name": "mishu-app-db",
       "database_id": "208771f6-55b6-4fdb-a166-1bf9550191d8"
+    }
+  ],
+  "services": [
+    {
+      // Direct worker-to-worker access to the personal app. Used for the
+      // app health probe: a public fetch of mishu.dev/app from THIS worker
+      // is routed through the zone's custom-domain worker (mishu-site) and
+      // would return the site's 404, not the app.
+      "binding": "APP",
+      "service": "mishu-app-worker"
     }
   ],
   "vars": {

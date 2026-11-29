@@ -26,6 +26,9 @@ export type Env = {
   DB: D1Database;
   APP_DB: D1Database;
   MEDIA: R2Bucket;
+  // Service binding to mishu-app-worker (reliable app health probes;
+  // public-URL subrequests to the zone apex would hit the site worker).
+  APP?: Fetcher;
 
   // Optional AI provider (OpenAI-compatible)
   AI_API_KEY?: string;
@@ -99,7 +102,7 @@ export type TgUpdate = {
 };
 
 export type TgInlineKeyboard = {
-  inline_keyboard: { text: string; callback_data?: string; url?: string }[][];
+  inline_keyboard: { text: string; callback_data?: string; url?: string; web_app?: { url: string } }[][];
 };
 
 export type TgSentMessage = {

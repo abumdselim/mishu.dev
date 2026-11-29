@@ -4,14 +4,14 @@
    control panel.
    ================================================================== */
 
-import { checkTarget } from "../monitor";
+import { checkTargetReliable } from "../monitor";
 import { createMagicLink } from "../dashboard";
 import type { BotContext } from "../types";
 import { bold, code, escapeHtml } from "../types";
 
 export async function cmdApp(ctx: BotContext): Promise<void> {
   const { env, tg } = ctx;
-  const status = await checkTarget(env.APP_URL);
+  const status = await checkTargetReliable(env, env.APP_URL);
   const tables = ["AppSettings", "Entry", "Reminder", "Expense", "Schedule", "AcademicRoutine", "AcademicCourse", "AcademicExam", "MediaItem", "Project", "Post", "Message"];
   const counts: string[] = [];
   for (const t of tables) {
@@ -32,8 +32,13 @@ export async function cmdApp(ctx: BotContext): Promise<void> {
       bold("Database (mishu-app-db)"),
       counts.join("\n"),
       "",
-      "Full app data operations run in the app itself; the bot reports status and stats.",
-    ].join("\n")
+      "The diary also opens inside Telegram: tap the menu button above the input field, or the button below. It signs you in automatically — no passcode inside Telegram.",
+    ].join("\n"),
+    {
+      keyboard: {
+        inline_keyboard: [[{ text: "Open Mishu Diary", web_app: { url: `${env.BOT_URL}/app` } }]],
+      },
+    }
   );
 }
 

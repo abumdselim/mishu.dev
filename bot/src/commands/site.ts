@@ -5,7 +5,7 @@
 
 import { flushSyncQueue } from "../content";
 import { ghRecentCommits, ghTriggerRebuild } from "../github";
-import { TARGETS, checkTarget, runChecks } from "../monitor";
+import { TARGETS, runChecks } from "../monitor";
 import type { BotContext } from "../types";
 import { bold, code, escapeHtml } from "../types";
 
