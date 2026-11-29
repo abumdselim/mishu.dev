@@ -47,8 +47,6 @@ export async function cmdClaim(ctx: BotContext): Promise<void> {
   const res = await claimOwner(env, ctx.from.id, ctx.args.trim());
   if (res === "ok") {
     await tg.sendMessage(ctx.chatId, `${bold("Ownership registered.")}\nYou are now the owner. Type ${code("/help")}.`);
-  } else if (res === "taken") {
-    await tg.sendMessage(ctx.chatId, "Ownership is already assigned to another account.");
   } else {
     await tg.sendMessage(ctx.chatId, "Invalid claim code.");
   }

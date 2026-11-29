@@ -23,9 +23,9 @@ export async function isOwner(env: Env, telegramId: number): Promise<boolean> {
   return owner === String(telegramId);
 }
 
-export async function claimOwner(env: Env, telegramId: number, code: string): Promise<"ok" | "bad-code" | "taken"> {
-  const existing = await ownerId(env);
-  if (existing && existing !== String(telegramId)) return "taken";
+export async function claimOwner(env: Env, telegramId: number, code: string): Promise<"ok" | "bad-code"> {
+  // The claim code is the proof of ownership: it registers the first owner
+  // and can transfer ownership to a new account (after rotating the secret).
   if (code.trim() !== env.OWNER_CLAIM_CODE) return "bad-code";
   await setOwnerId(env, telegramId);
   return "ok";
