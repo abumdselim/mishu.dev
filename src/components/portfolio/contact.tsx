@@ -54,7 +54,7 @@ export function Contact() {
       className="noise relative scroll-mt-24 overflow-hidden"
       aria-label="Contact"
     >
-      <div className="bg-grid-fade absolute inset-0" aria-hidden="true" />
+      <div className="bg-grid absolute inset-0" aria-hidden="true" />
 
       <div className="relative z-[2] mx-auto w-full max-w-6xl px-5 py-28 md:px-8 md:py-40">
         <Reveal>
@@ -95,7 +95,7 @@ export function Contact() {
                 <motion.div whileTap={{ scale: 0.97 }} className="flex-1">
                   <a
                     href={`mailto:${profile.email}`}
-                    className="group flex items-center justify-between gap-3 border border-foreground bg-foreground px-6 py-4 font-mono text-sm text-background transition-opacity hover:opacity-85"
+                    className="group flex items-center justify-between gap-3 border border-flame bg-flame px-6 py-4 font-mono text-sm font-semibold text-black transition-opacity hover:opacity-90"
                   >
                     {profile.email}
                     <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

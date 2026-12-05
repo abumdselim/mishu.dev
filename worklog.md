@@ -640,3 +640,22 @@ Work Log:
 Stage Summary:
 - Hero now opens corporate: value proposition, founder portrait (new studio photo), facts ledger; poetic alias left the hero; pill untouched (old avatar)
 - Vision banner carries the founder's brand asset inside About; JSON stays bot-manageable; mojibake cleaned site-wide
+
+---
+Task ID: dark-slides-redesign
+Agent: Main agent (Z.ai)
+Charter: MASTER CHARTER v2.0 (Mode C, Large — full-site dark redesign + hero slides)
+Task: Founder (Bangla) — hero must be a full-viewport dark stage with bright-white text and flame-orange CTA, plus floating white-bordered zero-radius slides drifting both ways (blog w/ thumbnail, current project, two text CTA slides, Learn-with-me); pill white-on-dark/butter-smooth; whole site absolutely dark, bright white text (NO gray), buttons in bright yellow/orange/blue/white; NO gradients or shadows anywhere; Poppins-style crisp font; bigger headings
+
+Work Log:
+- globals.css rewritten as a dark-only token system: background #050505, foreground pure white, muted-foreground white/88 (no gray), borders white/32, radius token 0; flat accent set --flame #FF6B00 / --sun #FFD60A / --volt #4D9FFF; selection/focus flame; bg-grid-fade radial mask replaced by uniform .bg-grid; marquee-reverse keyframes added (hover-pause both directions); all remaining utilities are hard-stop patterns (no smooth gradients); noise kept (flat texture)
+- layout.tsx: Poppins (400-800) as --font-sans AND --font-display (mono stays IBM Plex Mono); html pinned class="dark"; ThemeProvider defaultTheme dark; viewport themeColor #050505; status-bar-sync dark value synced to #050505
+- navbar.tsx: pill is now an opaque white capsule with black glyphs — avatar ring black, dividers black/15, socials hover invert to black, Let's Talk = flame block (black text, hover inverts); ThemeToggle removed (dark-only site); PILL/PANEL shadows deleted (contrast does the lifting); menu panel internals flipped to black-on-white, full-width flame CTA; scrim black/60; spring morph system untouched
+- hero.tsx rebuilt as the sliding ledger: full min-h-svh stage, uniform grid, masked-line reveal headline (bigger clamp 5.5rem, line 2 outline), subline, flame "Explore the work" + volt "Get in touch" blocks (zero radius); two SlideRow marquees drifting opposite ways — row 1: latest essay slide (pattern plate thumbnail + title from blog-posts.json), NOW BUILDING Intactic slide (official pinwheel mark, JSON-driven), STATUS slide w/ flame chip; row 2: Learn-with-me (sun chip, -> /#writing), Ventures (volt chip), Vision (white chip). Slides: white border, zero radius, hover flips white; hover pauses the row; reduced-motion = static + instant copy
+- Sweep (scripts/dark_sweep.py): contact bg-grid-fade -> bg-grid + email CTA flame; skills shadow-sm removed + active chip flame; marquee gradient masks removed; corners marks brighter; ventures radial glow + pointer spotlight deleted (dead handler removed), panel copy brightened (no gray-on-navy); section headings bumped to text-[2.9rem]/md:4.6rem bold
+- Verification: eslint + tsc clean (fixed SlideRow items typing), build exit 0; browser: desktop hero shows exactly the briefed composition, both rows animate (transform delta verified) with 3 marquee rows site-wide, ventures/about bright; mobile 390 full-viewport hero with slides peeking; zero console errors/warnings
+
+Stage Summary:
+- Site is now dark-only, flat, loud: white Poppins type on near-black, flame/sun/volt/white buttons, white-bordered floating slides as the hero's content spine; no gradients or shadows anywhere
+- Pill: white capsule on dark with flame CTA, theme toggle retired (dark-only)
+- All copy still JSON-driven; blog slide pulls the latest post from content/blog-posts.json

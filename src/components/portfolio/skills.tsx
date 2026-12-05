@@ -42,7 +42,7 @@ export function Skills() {
                 onClick={() => setActiveTab(idx)}
                 className={`shrink-0 rounded-full border px-4 py-2 font-mono text-xs uppercase tracking-[0.16em] transition-all duration-300 ${
                   active
-                    ? "border-foreground bg-foreground text-background shadow-sm"
+                    ? "border-flame bg-flame text-black"
                     : "border-border bg-background text-muted-foreground hover:border-foreground/40 hover:text-foreground"
                 }`}
               >

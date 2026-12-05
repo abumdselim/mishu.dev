@@ -1,23 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Inter,
-  Inter_Tight,
-  IBM_Plex_Mono,
-} from "next/font/google";
+import { Poppins, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LiveContentProvider } from "@/components/live-content";
 import { Toaster } from "@/components/ui/toaster";
 import { StatusBarSync } from "@/components/status-bar-sync";
 
-const interTight = Inter_Tight({
-  variable: "--font-inter-tight",
+/* Poppins everywhere — display + body. Bright, geometric, razor clear. */
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -73,13 +66,13 @@ export const metadata: Metadata = {
 
 /* Mobile browser chrome (status bar + address bar) blends into the page:
    viewport-fit=cover lets content reach under system UI, themeColor seeds the
-   first paint with the light background — <StatusBarSync/> keeps it synced to
-   the active theme afterwards. */
+   first paint with the dark background — <StatusBarSync/> keeps it synced.
+   The site is dark-only: the class is pinned on <html>. */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#fcfcfc",
+  themeColor: "#050505",
 };
 
 export default function RootLayout({
@@ -88,13 +81,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body
-        className={`${interTight.variable} ${inter.variable} ${plexMono.variable} font-sans antialiased bg-background text-foreground pb-[env(safe-area-inset-bottom)]`}
+        className={`${poppins.variable} ${plexMono.variable} font-sans antialiased bg-background text-foreground pb-[env(safe-area-inset-bottom)]`}
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
+          defaultTheme="dark"
           enableSystem={false}
           disableTransitionOnChange
         >

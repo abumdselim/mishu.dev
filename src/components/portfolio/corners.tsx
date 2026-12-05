@@ -12,7 +12,7 @@ export function Corners({ inset = "-11px" }: { inset?: string }) {
         <span
           key={p}
           style={{ inset }}
-          className={`absolute ${p} grid size-[22px] place-items-center font-mono text-[13px] leading-none text-foreground/35 select-none`}
+          className={`absolute ${p} grid size-[22px] place-items-center font-mono text-[13px] leading-none text-foreground/60 select-none`}
         >
           +
         </span>

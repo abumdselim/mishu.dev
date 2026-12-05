@@ -15,7 +15,6 @@ import {
 import { ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "@/components/live-content";
 import { TechIcon } from "@/components/icons/tech-icon";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 const MotionLink = motion.create(Link);
 
@@ -124,7 +123,7 @@ function IdentityBar({
           height={112}
           priority
           draggable={false}
-          className="pointer-events-none size-10 shrink-0 rounded-full object-cover ring-1 ring-border md:size-13 dark:ring-white/20"
+          className="pointer-events-none size-10 shrink-0 rounded-full object-cover ring-1 ring-black/20 md:size-13"
         />
         <motion.span
           aria-hidden={compactName}
@@ -144,7 +143,7 @@ function IdentityBar({
       {/* Social marks — desktop only, invisible on mobile / tablet portrait */}
       <span
         aria-hidden="true"
-        className="hidden h-6 w-px shrink-0 bg-border md:h-8 lg:block dark:bg-white/60"
+        className="hidden h-6 w-px shrink-0 bg-black/15 md:h-8 lg:block"
       />
       <div className="hidden items-center gap-0.5 lg:flex">
         {pillSocials.map((social) => (
@@ -155,7 +154,7 @@ function IdentityBar({
             rel="noreferrer"
             aria-label={social.label}
             title={social.label}
-            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background"
+            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-black hover:text-white"
           >
             <TechIcon slug={social.icon} size={24} />
           </a>
@@ -163,37 +162,25 @@ function IdentityBar({
       </div>
       <span
         aria-hidden="true"
-        className="hidden h-6 w-px shrink-0 bg-border md:h-8 lg:block dark:bg-white/60"
+        className="hidden h-6 w-px shrink-0 bg-black/15 md:h-8 lg:block"
       />
 
-      {/* Mobile-only divider between identity and theme */}
-      <span
-        aria-hidden="true"
-        className="h-6 w-px shrink-0 bg-border md:h-8 lg:hidden dark:bg-white/60"
-      />
-
-      <ThemeToggle bare className="mx-0.5" />
-      <span
-        aria-hidden="true"
-        className="h-6 w-px shrink-0 bg-border md:h-8 dark:bg-white/60"
-      />
-
-      {/* Let's Talk — icon-only on mobile, plain text+arrow on desktop (no border, never black) */}
+      {/* Let's Talk — bright flame block inside the pill (icon-only on mobile) */}
       <MotionLink
         href="/#contact"
         onClick={onNavigate}
         whileTap={{ scale: 0.92 }}
         transition={TAP_SPRING}
         aria-label="Let’s Talk"
-        className="mx-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background md:h-12 md:w-auto md:gap-2 md:px-3.5"
+        className="mx-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-flame text-black transition-colors duration-300 hover:bg-black hover:text-white md:h-12 md:w-auto md:gap-2 md:px-4"
       >
         <ArrowUpRight className="size-6 md:size-5" strokeWidth={2.5} />
-        <span className="hidden text-sm font-medium md:text-[15px] md:inline">Let’s Talk</span>
+        <span className="hidden text-sm font-semibold md:text-[15px] md:inline">Let’s Talk</span>
       </MotionLink>
 
       <span
         aria-hidden="true"
-        className="h-6 w-px shrink-0 bg-border md:h-8 dark:bg-white/60"
+        className="h-6 w-px shrink-0 bg-black/15 md:h-8"
       />
       {action}
     </div>
@@ -202,15 +189,10 @@ function IdentityBar({
 
 /* Circular inner-segment button (hover inverts) */
 const SEGMENT_BUTTON =
-  "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background md:size-12";
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-black hover:text-white md:size-12";
 
-/* Elevation tells the story: the resting pill floats lightly, the open panel
-   sits deeper. A single CSS box-shadow transition rides under the spring morph
-   — one element repainting, no per-frame JS. */
-const PILL_SHADOW =
-  "shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_-6px_rgba(0,0,0,0.12),0_20px_48px_-12px_rgba(0,0,0,0.14)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.6),0_12px_32px_-8px_rgba(0,0,0,0.55)]";
-const PANEL_SHADOW =
-  "shadow-[0_2px_6px_rgba(0,0,0,0.05),0_16px_44px_-8px_rgba(0,0,0,0.16),0_36px_88px_-16px_rgba(0,0,0,0.18)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.6),0_20px_48px_-8px_rgba(0,0,0,0.6),0_44px_96px_-16px_rgba(0,0,0,0.65)]";
+/* The pill is an opaque white surface on the black canvas — contrast does
+   the lifting; zero shadows per the design brief. */
 
 /* Mobile-only: tuck the name away once the user is clearly scrolling, restore
    near the top. Desktop keeps the name permanent. Hysteresis (hide >96px, show
@@ -527,7 +509,7 @@ export function Navbar() {
         aria-hidden={!open}
         onClick={closeMenu}
         style={{ opacity: scrimOpacity }}
-        className={`fixed inset-0 z-[45] cursor-default bg-black/25 dark:bg-black/50 ${
+        className={`fixed inset-0 z-[45] cursor-default bg-black/60 ${
           open ? "" : "pointer-events-none"
         }`}
       />
@@ -575,9 +557,7 @@ export function Navbar() {
                 setMorph(null); // release width back to CSS w-fit
               }
             }}
-            className={`w-fit max-w-[calc(100vw-2rem)] overflow-hidden border border-border bg-background transition-[box-shadow] duration-500 md:max-w-[calc(100vw-3rem)] dark:border-white/60 dark:bg-background ${
-              open ? PANEL_SHADOW : PILL_SHADOW
-            }`}
+            className="w-fit max-w-[calc(100vw-2rem)] overflow-hidden border border-black/10 bg-white text-black md:max-w-[calc(100vw-3rem)]"
           >
             <IdentityBar
               compactName={compactName}
@@ -645,9 +625,9 @@ export function Navbar() {
                             <Link
                               href={item.href}
                               onClick={closeMenu}
-                              className="group flex items-baseline gap-4 border-b border-border px-2 py-3.5 transition-opacity active:opacity-60 last:border-b-0 md:px-3"
+                              className="group flex items-baseline gap-4 border-b border-black/15 px-2 py-3.5 transition-opacity active:opacity-60 last:border-b-0 md:px-3"
                             >
-                              <span className="font-mono text-xs text-muted-foreground md:text-[13px]">
+                              <span className="font-mono text-xs text-black/60 md:text-[13px]">
                                 0{i + 1}
                               </span>
                               <span className="font-display text-2xl font-medium leading-[1.1] tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 md:text-3xl">
@@ -659,12 +639,12 @@ export function Navbar() {
                       </div>
 
                       {/* Socials + info — right column fills the desktop panel */}
-                      <aside className="hidden flex-col border-l border-border pl-10 md:flex">
+                      <aside className="hidden flex-col border-l border-black/15 pl-10 md:flex">
                         <motion.p
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           transition={{ duration: 0.3, delay: 0.16 }}
-                          className="pb-1.5 pt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground"
+                          className="pb-1.5 pt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-black/60"
                         >
                           Socials
                         </motion.p>
@@ -682,14 +662,14 @@ export function Navbar() {
                               href={social.href}
                               target={social.href.startsWith("http") ? "_blank" : undefined}
                               rel="noreferrer"
-                              className="group flex items-center gap-3 border-b border-border py-2.5 transition-opacity active:opacity-60"
+                              className="group flex items-center gap-3 border-b border-black/15 py-2.5 transition-opacity active:opacity-60"
                             >
-                              <TechIcon slug={social.icon} size={16} className="text-muted-foreground" />
+                              <TechIcon slug={social.icon} size={16} className="text-black/60" />
                               <span className="shrink-0 text-sm font-medium">{social.label}</span>
-                              <span className="ml-auto min-w-0 truncate pl-2 font-mono text-xs text-muted-foreground">
+                              <span className="ml-auto min-w-0 truncate pl-2 font-mono text-xs text-black/60">
                                 {social.handle}
                               </span>
-                              <ArrowUpRight className="size-3.5 shrink-0 -translate-x-0.5 translate-y-0.5 text-muted-foreground opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100" />
+                              <ArrowUpRight className="size-3.5 shrink-0 -translate-x-0.5 translate-y-0.5 text-black/60 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100" />
                             </a>
                           </motion.div>
                         ))}
@@ -702,18 +682,18 @@ export function Navbar() {
                           }}
                           className="mt-auto pt-5"
                         >
-                          <p className="pb-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                          <p className="pb-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-black/60">
                             Info
                           </p>
-                          <div className="flex items-baseline justify-between gap-3 border-b border-border py-2.5">
+                          <div className="flex items-baseline justify-between gap-3 border-b border-black/15 py-2.5">
                             <span className="shrink-0 text-sm font-medium">Location</span>
-                            <span className="truncate font-mono text-xs text-muted-foreground">
+                            <span className="truncate font-mono text-xs text-black/60">
                               {profile.location} · {profile.timezone}
                             </span>
                           </div>
                           <div className="flex items-center justify-between gap-3 py-2.5">
                             <span className="text-sm font-medium">Status</span>
-                            <span className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
+                            <span className="inline-flex items-center gap-2 font-mono text-xs text-black/60">
                               <span className="relative flex size-1.5">
                                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
                                 <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
@@ -740,7 +720,7 @@ export function Navbar() {
                         onClick={closeMenu}
                         whileTap={{ scale: 0.97 }}
                         transition={TAP_SPRING}
-                        className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background transition-opacity duration-300 hover:opacity-85 active:opacity-80"
+                        className="group flex h-12 w-full items-center justify-center gap-2 bg-flame text-sm font-semibold text-black transition-opacity duration-300 hover:opacity-90 active:opacity-90"
                       >
                         Let’s Talk
                         <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

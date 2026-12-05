@@ -1,27 +1,21 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "@/components/live-content";
+import { posts } from "@/lib/blog-posts";
+import { IntacticIconMark } from "@/components/icons/intactic-mark";
 import { EASE } from "./reveal";
-import { Corners } from "./corners";
 
 /* ==================================================================
-   HERO — corporate grade
-   A quiet, confident opening: value proposition first, the founder's
-   corporate portrait second, facts as a slim ledger. The playful
-   typewriter and the magazine spec-card are gone; motion is limited
-   to staggered line reveals, a soft portrait parallax and the existing
-   cursor spotlight. All copy is JSON-driven (content/portfolio.json).
+   HERO — the sliding ledger
+   Full-viewport dark stage: bright white Poppins headline, flame-orange
+   CTA, and two rows of floating slides (white borders, zero radius)
+   drifting in opposite directions. The slides ARE the hero content:
+   the latest essay, the current venture, direct CTAs, Learn-with-me.
+   Flat colors only — no gradients, no shadows, anywhere.
    ================================================================== */
 
 /* Staggered masked-line reveal — each line rises out of its own clip.
@@ -51,203 +45,361 @@ function MaskedLine({
   );
 }
 
+/* Slide chrome — white hairline border, zero radius, flat ink surface.
+   Hover flips the whole slide to white-on-black: loud, instant, flat. */
+const SLIDE =
+  "group/slide relative flex items-stretch overflow-hidden border border-white bg-[#0B0B0B] text-white transition-colors duration-300 hover:bg-white hover:text-black";
+
+const SLIDE_LABEL =
+  "font-mono text-[10px] uppercase tracking-[0.25em] opacity-70";
+
+const chip =
+  "inline-flex items-center gap-2 px-4 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-black transition-colors duration-300";
+
+/* One marquee row: the slide list rendered twice for a seamless loop,
+   drifting right-to-left (or back). Hover holds the row still. */
+function SlideRow({
+  reverse = false,
+  label,
+  items,
+}: {
+  reverse?: boolean;
+  label: string;
+  items: React.ReactNode;
+}) {
+  const copy = (hidden: boolean) => (
+    <div
+      aria-hidden={hidden}
+      className="flex w-max items-stretch gap-4 pr-4"
+    >
+      {items}
+    </div>
+  );
+  return (
+    <div className="marquee group relative overflow-hidden" aria-label={label}>
+      <div
+        className={
+          "flex w-max items-stretch " +
+          (reverse ? "animate-marquee-reverse" : "animate-marquee")
+        }
+      >
+        {copy(false)}
+        {copy(true)}
+      </div>
+    </div>
+  );
+}
+
+/* Essay slide — pattern plate as the thumbnail + the post's own title */
+function EssaySlide({
+  slug,
+  title,
+  tag,
+  pattern,
+  date,
+}: {
+  slug: string;
+  title: string;
+  tag: string;
+  pattern: string;
+  date: string;
+}) {
+  return (
+    <Link
+      href={`/blog/${slug}`}
+      className={SLIDE + " w-[320px] sm:w-[380px]"}
+    >
+      {/* Thumbnail plate — the post's monochrome pattern */}
+      <div
+        className={`relative w-28 shrink-0 border-r border-white/15 ${pattern} sm:w-36`}
+      >
+        <span className="absolute bottom-3 left-3 font-mono text-[10px] uppercase tracking-[0.2em] opacity-70">
+          Post
+        </span>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-2.5 px-5">
+        <div className="flex items-center gap-3">
+          <span className={SLIDE_LABEL}>{tag}</span>
+          <span aria-hidden="true" className="h-px flex-1 bg-white/15" />
+          <span className={SLIDE_LABEL}>{date}</span>
+        </div>
+        <p className="line-clamp-2 font-display text-lg font-semibold leading-snug sm:text-xl">
+          {title}
+        </p>
+        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] opacity-80">
+          Read the essay
+          <ArrowUpRight
+            aria-hidden="true"
+            className="size-3.5 transition-transform duration-300 group-hover/slide:-translate-y-0.5 group-hover/slide:translate-x-0.5"
+          />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+/* Current venture slide — what is being built right now */
+function VentureSlide({
+  name,
+  tagline,
+  href,
+}: {
+  name: string;
+  tagline: string;
+  href: string;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={SLIDE + " w-[320px] sm:w-[400px]"}
+    >
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-2.5 px-6">
+        <div className="flex items-center gap-3">
+          <span className="relative flex size-2" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flame opacity-60" />
+            <span className="relative inline-flex size-2 rounded-full bg-flame" />
+          </span>
+          <span className={SLIDE_LABEL}>Now building</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <IntacticIconMark size={30} className="shrink-0" />
+          <p className="font-display text-xl font-semibold tracking-tight sm:text-2xl">
+            {name}
+          </p>
+        </div>
+        <p className="line-clamp-1 text-sm opacity-80">{tagline}</p>
+      </div>
+      <div className="grid w-14 shrink-0 place-items-center border-l border-white/15">
+        <ArrowUpRight
+          aria-hidden="true"
+          className="size-5 transition-transform duration-300 group-hover/slide:-translate-y-0.5 group-hover/slide:translate-x-0.5"
+        />
+      </div>
+    </a>
+  );
+}
+
+/* Text slide with a CTA chip — loud type, one action, nothing else */
+function TextSlide({
+  eyebrow,
+  statement,
+  cta,
+  href,
+  chipClass,
+  external = false,
+}: {
+  eyebrow: string;
+  statement: string;
+  cta: string;
+  href: string;
+  chipClass: string;
+  external?: boolean;
+}) {
+  const inner = (
+    <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 px-6 py-6">
+      <span className={SLIDE_LABEL}>{eyebrow}</span>
+      <p className="max-w-[26ch] font-display text-xl font-semibold leading-snug sm:text-2xl">
+        {statement}
+      </p>
+      <span className={chip + " " + chipClass + " w-fit"}>
+        {cta}
+        <ArrowUpRight aria-hidden="true" className="size-3.5" />
+      </span>
+    </div>
+  );
+  if (external) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={SLIDE + " w-[300px] sm:w-[360px]"}
+      >
+        {inner}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={SLIDE + " w-[300px] sm:w-[360px]"}>
+      {inner}
+    </Link>
+  );
+}
+
 export function Hero() {
-  const { heroIntro, heroPlate, profile } = usePortfolio();
+  const { heroIntro, ventures, sections } = usePortfolio();
   const reduce = useReducedMotion() ?? false;
 
-  /* Corporate headline — JSON-driven so Telegram edits still flow in */
   const lines = heroIntro.aliasLines;
   const subline = heroIntro.subline;
+  const latest = posts[0];
+  const intactic = ventures.find((v) => v.slug === "intactic");
 
-  /* Soft portrait parallax follows the cursor across the whole hero */
-  const sectionRef = React.useRef<HTMLElement>(null);
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const springX = useSpring(px, { stiffness: 60, damping: 18, mass: 0.5 });
-  const springY = useSpring(py, { stiffness: 60, damping: 18, mass: 0.5 });
-  const portraitX = useTransform(springX, (v) => v * 8);
-  const portraitY = useTransform(springY, (v) => v * 6);
+  /* The floating dossier — row one drifts left, row two drifts right */
+  const rowOne = React.useMemo(
+    () => (
+      <>
+        {latest ? (
+          <EssaySlide
+            slug={latest.slug}
+            title={latest.title}
+            tag={latest.tag}
+            pattern={`pattern-${latest.pattern}`}
+            date={latest.date}
+          />
+        ) : null}
+        {intactic ? (
+          <VentureSlide
+            name={intactic.name}
+            tagline={intactic.tagline}
+            href={intactic.href || "https://intactic.net"}
+          />
+        ) : null}
+        <TextSlide
+          eyebrow="Status"
+          statement="Open for select work."
+          cta={heroIntro.cta.secondary}
+          href={heroIntro.cta.secondaryHref}
+          chipClass="bg-flame"
+        />
+      </>
+    ),
+    [latest, intactic, heroIntro.cta],
+  );
 
-  const onMouseMove = React.useCallback(
-    (e: React.MouseEvent) => {
-      const el = sectionRef.current;
-      if (!el || reduce) return;
-      const rect = el.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      px.set(nx);
-      py.set(ny);
-      el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-      el.style.setProperty("--my", `${e.clientY - rect.top}px`);
-    },
-    [reduce, px, py],
+  const rowTwo = React.useMemo(
+    () => (
+      <>
+        <TextSlide
+          eyebrow="Learn with me"
+          statement="Engineering notes and essays, written to be useful."
+          cta="Start learning"
+          href="/#writing"
+          chipClass="bg-sun"
+        />
+        <TextSlide
+          eyebrow={sections.ventures.eyebrow}
+          statement="The ventures behind the work."
+          cta={heroIntro.cta.primary}
+          href={heroIntro.cta.primaryHref}
+          chipClass="bg-volt"
+        />
+        <TextSlide
+          eyebrow="The vision"
+          statement="What comes after software."
+          cta="See the vision"
+          href="/#about"
+          chipClass="bg-white"
+        />
+      </>
+    ),
+    [sections.ventures.eyebrow, heroIntro.cta],
   );
 
   return (
     <section
-      ref={sectionRef}
-      onMouseMove={onMouseMove}
       className="noise relative flex min-h-svh flex-col overflow-hidden"
       aria-label="Introduction"
     >
-      <div className="bg-grid-fade absolute inset-0" aria-hidden="true" />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(540px circle at var(--mx, 50%) var(--my, 30%), color-mix(in oklab, var(--foreground) 4.5%, transparent), transparent 72%)",
-        }}
-      />
+      <div className="bg-grid absolute inset-0" aria-hidden="true" />
 
-      <div className="relative z-[2] mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 pb-14 pt-28 md:px-8 md:pt-32">
-        <div className="grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-12">
-          {/* Value proposition */}
-          <div className="lg:col-span-7">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.25, ease: EASE }}
-              className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-3"
-            >
-              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-                <span className="relative flex size-1.5" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-                  <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
-                </span>
-                {heroIntro.cta.status}
-              </span>
-            </motion.div>
+      {/* Headline zone */}
+      <div className="relative z-[2] mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 pb-12 pt-32 md:px-8 md:pt-36">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.25, ease: EASE }}
+          className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-3"
+        >
+          <span className="inline-flex items-center gap-2 border border-white bg-background/80 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground">
+            <span className="relative flex size-1.5" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
+            </span>
+            {heroIntro.cta.status}
+          </span>
+        </motion.div>
 
-            <h1
-              className="font-display text-[clamp(2.5rem,5.6vw,4.5rem)] font-bold leading-[1.06] tracking-[-0.03em]"
-              aria-label={lines.join(" ")}
-            >
-              <MaskedLine delay={0.35} reduce={reduce}>
-                {lines[0]}
-              </MaskedLine>
-              <MaskedLine delay={0.47} reduce={reduce} className="text-outline">
-                {lines[1]}
-              </MaskedLine>
-            </h1>
+        <h1
+          className="font-display text-[clamp(2.75rem,6.6vw,5.5rem)] font-bold leading-[1.04] tracking-[-0.03em]"
+          aria-label={lines.join(" ")}
+        >
+          <MaskedLine delay={0.35} reduce={reduce}>
+            {lines[0]}
+          </MaskedLine>
+          <MaskedLine delay={0.47} reduce={reduce} className="text-outline">
+            {lines[1]}
+          </MaskedLine>
+        </h1>
 
-            {subline ? (
-              <motion.p
-                initial={{ opacity: 0, y: 18 }}
-                animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.75, ease: EASE }}
-                className="mt-7 max-w-xl text-[15px] leading-relaxed text-muted-foreground md:text-base"
-              >
-                {subline}
-              </motion.p>
-            ) : null}
-
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.95, ease: EASE }}
-              className="mt-9 flex flex-wrap items-center gap-4"
-            >
-              <motion.div whileTap={{ scale: 0.97 }}>
-                <Link
-                  href={heroIntro.cta.primaryHref}
-                  className="group inline-flex items-center gap-2 rounded-full bg-foreground px-7 py-3.5 text-sm font-medium text-background transition-opacity duration-300 hover:opacity-85"
-                >
-                  {heroIntro.cta.primary}
-                  <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </Link>
-              </motion.div>
-              <motion.div whileTap={{ scale: 0.97 }}>
-                <Link
-                  href={heroIntro.cta.secondaryHref}
-                  className="inline-flex items-center gap-2 rounded-full border border-border px-7 py-3.5 text-sm font-medium transition-colors duration-300 hover:bg-foreground hover:text-background"
-                >
-                  {heroIntro.cta.secondary}
-                </Link>
-              </motion.div>
-            </motion.div>
-          </div>
-
-          {/* Corporate portrait — clean plate, quiet facts below */}
-          <motion.figure
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
-            className="relative lg:col-span-5"
-            aria-label="Mishu — Founder & CTO of Intactic"
+        {subline ? (
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.75, ease: EASE }}
+            className="mt-7 max-w-2xl text-[15px] font-medium leading-relaxed text-muted-foreground md:text-base"
           >
-            <motion.div
-              style={reduce ? undefined : { x: portraitX, y: portraitY }}
-              className="will-change-transform"
-            >
-              <div className="relative border border-border bg-background">
-                <Corners />
-                {/* Plate caption — who, and the founding year */}
-                <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-                  <span>Mishu — Founder &amp; CTO</span>
-                  <span className="hidden sm:inline">EST. 2026</span>
-                </div>
-                <div className="overflow-hidden">
-                  <Image
-                    src="/mishu-hero-portrait.jpg"
-                    alt="Mishu — Founder & CTO of Intactic"
-                    width={800}
-                    height={1026}
-                    priority
-                    draggable={false}
-                    onContextMenu={(e) => e.preventDefault()}
-                    className="pointer-events-none h-[340px] w-full select-none object-cover object-top transition-transform duration-700 ease-out hover:scale-[1.025] sm:h-[380px] md:h-[420px] lg:h-[440px] [-webkit-touch-callout:none]"
-                  />
-                </div>
-              </div>
+            {subline}
+          </motion.p>
+        ) : null}
 
-              {/* Fact ledger — slim 2×2 strip instead of the old spec card */}
-              <motion.dl
-                initial={{ opacity: 0, y: 18 }}
-                animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.85, ease: EASE }}
-                className="relative z-10 mt-4 grid grid-cols-2 border border-border bg-background"
-              >
-                {heroPlate.map((row, i) => (
-                  <div
-                    key={row.label}
-                    className={
-                      "group px-4 py-3 transition-colors duration-300 hover:bg-muted/50 " +
-                      (i % 2 === 0 ? "border-r border-border " : "") +
-                      (i < 2 ? "border-b border-border" : "")
-                    }
-                  >
-                    <dt className="font-mono text-[9px] uppercase tracking-[0.22em] text-muted-foreground">
-                      {row.label}
-                    </dt>
-                    <dd className="mt-1 text-[12px] leading-snug text-foreground/85">
-                      {row.value}
-                    </dd>
-                  </div>
-                ))}
-              </motion.dl>
-            </motion.div>
-          </motion.figure>
-        </div>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.95, ease: EASE }}
+          className="mt-9 flex flex-wrap items-center gap-4"
+        >
+          <motion.div whileTap={{ scale: 0.97 }}>
+            <Link
+              href={heroIntro.cta.primaryHref}
+              className="group inline-flex items-center gap-2 bg-flame px-7 py-3.5 text-sm font-semibold text-black transition-colors duration-300 hover:bg-white hover:text-black"
+            >
+              {heroIntro.cta.primary}
+              <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+          </motion.div>
+          <motion.div whileTap={{ scale: 0.97 }}>
+            <Link
+              href={heroIntro.cta.secondaryHref}
+              className="group inline-flex items-center gap-2 bg-volt px-7 py-3.5 text-sm font-semibold text-black transition-colors duration-300 hover:bg-white hover:text-black"
+            >
+              {heroIntro.cta.secondary}
+              <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+          </motion.div>
+        </motion.div>
       </div>
+
+      {/* Sliding ledger — two rows, opposite directions */}
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, delay: 0.7, ease: EASE }}
+        className="relative z-[2] flex flex-col gap-4 pb-6"
+      >
+        <SlideRow label="Latest essay, current venture and status" items={rowOne} />
+        <SlideRow reverse label="Learning, ventures and vision" items={rowTwo} />
+      </motion.div>
 
       {/* Bottom bar */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1, delay: 1.05, ease: EASE }}
-        className="relative z-[2] mx-auto w-full max-w-6xl px-5 pb-8 md:px-8"
+        className="relative z-[2] mx-auto w-full max-w-6xl px-5 pb-6 md:px-8"
       >
-        <div className="flex items-center justify-between border-t border-border pt-5">
+        <div className="flex items-center justify-between border-t border-white/25 pt-4">
           <a
             href="#about"
-            className="group inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground transition-colors hover:text-foreground"
+            className="group inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-foreground transition-colors hover:text-flame"
           >
             {heroIntro.cta.scrollLabel}
             <ArrowDown className="size-3.5 animate-bounce" />
           </a>
-          <p className="hidden font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground sm:block">
-            {profile.focus}
+          <p className="hidden font-mono text-[11px] uppercase tracking-[0.22em] text-foreground/90 sm:block">
+            {heroIntro.cta.status} — {new Date().getFullYear()}
           </p>
         </div>
       </motion.div>

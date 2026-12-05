@@ -115,7 +115,7 @@ function MarkStage() {
           <IntacticBlueprint className="relative w-full" />
         </motion.div>
       </div>
-      <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/45">
+      <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/80">
         SYS.01 — Workflow automation
       </p>
     </div>
@@ -125,7 +125,7 @@ function MarkStage() {
 /* Status stamp, navy-surface variant of the site's Stamp */
 function PanelStamp({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 border border-white/30 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-white/70">
+    <span className="inline-flex items-center gap-2 border border-white/50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-white">
       <span className="relative flex size-1.5" aria-hidden="true">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-50" />
         <span className="relative inline-flex size-1.5 rounded-full bg-white" />
@@ -154,22 +154,9 @@ function PanelCta({ href, label }: { href: string; label: string }) {
 }
 
 function IntacticSpotlight({ venture }: { venture: Venture }) {
-  const panelRef = React.useRef<HTMLDivElement>(null);
-
-  /* Pointer-tracked spotlight: CSS vars updated imperatively — no re-renders */
-  const onPanelMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = panelRef.current;
-    if (!el || e.pointerType === "touch") return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    el.style.setProperty("--my", `${e.clientY - rect.top}px`);
-  };
-
   return (
     <Reveal>
       <div
-        ref={panelRef}
-        onPointerMove={onPanelMove}
         className="relative overflow-hidden border border-border text-white"
         style={{ backgroundColor: NAVY }}
       >
@@ -211,7 +198,7 @@ function IntacticSpotlight({ venture }: { venture: Venture }) {
 
           {/* Copy column */}
           <div className="flex flex-col justify-center gap-5 md:col-span-7">
-            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/45">
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/80">
               {venture.role} — Primary venture
             </p>
 
@@ -225,10 +212,10 @@ function IntacticSpotlight({ venture }: { venture: Venture }) {
               className="h-8 w-auto md:h-11"
             />
 
-            <p className="max-w-xl text-lg font-medium leading-snug text-white/90 md:text-xl">
+            <p className="max-w-xl text-lg font-semibold leading-snug text-white md:text-xl">
               {venture.tagline}
             </p>
-            <p className="max-w-xl text-[15px] leading-relaxed text-white/60">
+            <p className="max-w-xl text-[15px] font-medium leading-relaxed text-white/90">
               {venture.description}
             </p>
 

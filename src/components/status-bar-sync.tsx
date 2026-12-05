@@ -10,7 +10,7 @@ import { useTheme } from "next-themes";
    browser chrome melts into the page on iOS 15+ Safari and Android Chrome. */
 const BG = {
   light: "#fcfcfc", // --background light: oklch(0.99 0 0)
-  dark: "#070707", // --background dark:  oklch(0.13 0 0)
+  dark: "#050505", // --background dark:  oklch(0.13 0 0)
 } as const;
 
 export function StatusBarSync() {
