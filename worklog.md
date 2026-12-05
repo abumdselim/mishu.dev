@@ -698,3 +698,24 @@ Work Log:
 
 Deploy:
 - Live: https://mishu.dev (version b255d2bd). Workers Builds git auto-deploy still not firing (origin was 2+ commits stale before this deploy) — deploys now possible via wrangler with the founder token, or connect the repo in dashboard: Workers & Pages -> mishu-site -> Settings -> Builds -> Connect.
+
+---
+Task ID: github-security-cleanup
+Agent: Main agent (Z.ai)
+Charter: MASTER CHARTER v2.0 (Mode C)
+Task: Founder flagged repo hygiene — 11 open PRs + 108 "Security and quality" count on GitHub (screenshot). Fix professionally.
+
+Work Log:
+- Recon via REST API (token from embedded remote credential, never printed/stored): 100 open Dependabot alerts, all in root package-lock.json (next x42, brace-expansion x14, minimatch x6, js-yaml x4 [1 HIGH chain via unused @mdxeditor/editor], postcss x4, picomatch x4, next-auth x3, sharp x3, nanoid x3, + singles). Secret scanning: disabled on repo. Code scanning: disabled. All 11 PRs were dependabot bumps (#1..#21).
+- Strategy: one consolidated, build-tested upgrade on main instead of merging 11 conflicting lockfile PRs.
+- Root: next ^16.4.6 (lockfile resolves 16.5.0 — clears all 42 next advisories), next-auth ^4.24.15, next-intl ^4.9.2 (resolves 4.16.3), sharp ^0.35.5 (resolves 0.35.6), uuid ^11.1.1, zod ^4.6.7; REMOVED unused @mdxeditor/editor + react-syntax-highlighter (killed js-yaml HIGH + prismjs/refractor chains); npm audit fix for transitives (brace-expansion 1.1.22, minimatch, postcss 8.5.23, @babel/core, nanoid 3.3.20, js-yaml 4.3.2 via eslint chain, @typescript-eslint chain). npm audit: 0 vulnerabilities.
+- Tests: CF_EXPORT=1 npm run build:cf PASS; static browser smoke (7 sections, no client error); bun.lock re-synced.
+- Deploy: version 70b47b8c, live verified (home/blog/chapters/api 200).
+- Bot: last remaining alert = ws HIGH in bot/package-lock.json (fix 8.23.0). wrangler 4.171.0 + ws ^8.23.0 override -> ws 8.23.1; bot npm audit 0. Commit 359225c.
+- Dependabot auto-closed 5 of 11 PRs after the push; remaining 6 (#1,#13,#14,#16,#18,#21) closed via API with supersede comments (scripts/close_prs.py) + head branches deleted (204). dev/local-work left untouched (possible WIP).
+- Final state: open PRs 0, open dependabot alerts 0.
+
+Notes:
+- Dependabot may open fresh bump PRs in future; same consolidated approach recommended.
+- Branch protection banner left as-is on purpose: the Telegram bot commits directly to main; require-PR would break it. Optional: ruleset blocking force-push/deletion only.
+- Bot worker itself was NOT redeployed (dependency bump does not change bot runtime bundle); next bot deploy picks the new lockfile.
