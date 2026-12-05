@@ -3,31 +3,103 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, MotionConfig } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  MotionConfig,
+  useMotionValue,
+  useTransform,
+  type Transition,
+} from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "@/components/live-content";
 import { TechIcon } from "@/components/icons/tech-icon";
 import { ThemeToggle } from "@/components/theme-toggle";
+
+const MotionLink = motion.create(Link);
+
+/* Motion system ----------------------------------------------------------------
+   Everything runs on critically-damped springs (damping = 2·√stiffness): fast
+   attack, long silky decel, zero overshoot. Unlike fixed-duration tweens,
+   springs carry the current velocity through an interruption — toggling the
+   menu mid-flight glides instead of restarting, on every device. The capsule
+   (width/radius) and the panel (height) share one spring so the expanding
+   corner travels one clean diagonal. */
+const MORPH_OPEN: Transition = { type: "spring", stiffness: 190, damping: 27.6 };
+const MORPH_CLOSE: Transition = { type: "spring", stiffness: 260, damping: 32.2 };
+const ITEM_SPRING: Transition = { type: "spring", stiffness: 380, damping: 34 };
+const TAP_SPRING: Transition = { type: "spring", stiffness: 600, damping: 32 };
+const SNAP_BACK: Transition = { type: "spring", stiffness: 420, damping: 38 };
+
+/* Legacy curve kept only where springs can't target "auto" (the name tuck)
+   and for the scrim fade. iOS-sheet easing: fast attack, silky decel. */
+const SHEET: [number, number, number, number] = [0.32, 0.72, 0, 1];
+
+/* True glyph morph — three lines physically travel into an X. A crossfade
+   swaps two glyphs and breaks the illusion mid-flight; this never does. */
+function MenuGlyph({ open }: { open: boolean }) {
+  const line =
+    "absolute inset-x-0 mx-auto h-[2px] w-[18px] rounded-full bg-current md:w-[14px]";
+  return (
+    <span className="relative grid size-6 place-items-center md:size-[18px]">
+      <motion.span
+        aria-hidden
+        className={line}
+        style={{ top: "50%", marginTop: -1 }}
+        animate={open ? { y: 0, rotate: 45 } : { y: -5, rotate: 0 }}
+        transition={TAP_SPRING}
+      />
+      <motion.span
+        aria-hidden
+        className={line}
+        style={{ top: "50%", marginTop: -1 }}
+        animate={open ? { opacity: 0, scaleX: 0.4 } : { opacity: 1, scaleX: 1 }}
+        transition={TAP_SPRING}
+      />
+      <motion.span
+        aria-hidden
+        className={line}
+        style={{ top: "50%", marginTop: -1 }}
+        animate={open ? { y: 0, rotate: -45 } : { y: 5, rotate: 0 }}
+        transition={TAP_SPRING}
+      />
+    </span>
+  );
+}
 
 /* One shared identity row: [avatar+name | socials (desktop) | theme | Let's Talk | action].
    Layout-only — the visual capsule (border/bg/shadow/radius/width) lives on the
    morphing shell in <Navbar/>. justify-between is a no-op at rest (zero free
    space → the pill renders exactly like the old inline-flex) and spreads the
-   controls fluidly as the capsule grows into the menu panel. */
+   controls fluidly as the capsule grows into the menu panel.
+   While the menu is open the row doubles as the drag handle for dismiss. */
 function IdentityBar({
   action,
   onNavigate,
   compactName = false,
+  onRowPointerDown,
+  onRowClickCapture,
+  dragHandle,
 }: {
   action: React.ReactNode;
   onNavigate?: () => void;
   compactName?: boolean;
+  onRowPointerDown?: (e: React.PointerEvent) => void;
+  onRowClickCapture?: (e: React.MouseEvent) => void;
+  dragHandle?: boolean;
 }) {
   const { profile, pillSocials } = usePortfolio();
   return (
-    <div className="flex h-12 w-full items-center justify-between md:h-16">
+    <div
+      onPointerDown={onRowPointerDown}
+      onClickCapture={onRowClickCapture}
+      className={`flex h-12 w-full items-center justify-between md:h-16 ${
+        dragHandle ? "select-none [touch-action:none]" : ""
+      }`}
+    >
       {/* Identity — click goes home, nothing else; image cannot be saved/dragged */}
-      <Link
+      <MotionLink
         href="/"
         onClick={() => {
           onNavigate?.();
@@ -43,6 +115,8 @@ function IdentityBar({
             }
           }
         }}
+        whileTap={{ scale: 0.97 }}
+        transition={TAP_SPRING}
         aria-label={`${profile.name} — home`}
         onContextMenu={(e) => e.preventDefault()}
         className={`flex items-center py-1 pl-1 select-none transition-[padding] duration-300 md:pl-1.5 [-webkit-touch-callout:none] ${
@@ -71,7 +145,7 @@ function IdentityBar({
         >
           {profile.name}
         </motion.span>
-      </Link>
+      </MotionLink>
 
       {/* Social marks — desktop only, invisible on mobile / tablet portrait */}
       <span
@@ -111,15 +185,17 @@ function IdentityBar({
       />
 
       {/* Let's Talk — icon-only on mobile, plain text+arrow on desktop (no border, never black) */}
-      <Link
+      <MotionLink
         href="/#contact"
         onClick={onNavigate}
+        whileTap={{ scale: 0.92 }}
+        transition={TAP_SPRING}
         aria-label="Let’s Talk"
         className="mx-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background md:h-12 md:w-auto md:gap-2 md:px-3.5"
       >
         <ArrowUpRight className="size-6 md:size-5" strokeWidth={2.5} />
         <span className="hidden text-sm font-medium md:text-[15px] md:inline">Let’s Talk</span>
-      </Link>
+      </MotionLink>
 
       <span
         aria-hidden="true"
@@ -129,11 +205,6 @@ function IdentityBar({
     </div>
   );
 }
-
-/* iOS-sheet easing — the butter curve for the menu morph: fast attack, long
-   silky decel, zero overshoot (the capsule never wobbles). Paired with synced
-   width/height durations so the corner travels one clean diagonal. */
-const SHEET: [number, number, number, number] = [0.32, 0.72, 0, 1];
 
 /* Circular inner-segment button (hover inverts) */
 const SEGMENT_BUTTON =
@@ -200,7 +271,78 @@ export function Navbar() {
   const closeMenu = React.useCallback(() => {
     setMorph({ from: closedWRef.current });
     setOpen(false);
+    // If a drag left the capsule displaced, glide it home while it morphs shut.
+    animate(dragY, 0, SNAP_BACK);
   }, []);
+
+  /* ---- Drag-to-dismiss ----
+     While the menu is open, grab the pill row and pull it down like an iOS
+     sheet: the capsule and the scrim follow the finger; past the distance or
+     velocity threshold the menu dismisses and the capsule retracts into the
+     pill, otherwise it springs back. Pure pointer events (mouse, touch, pen)
+     with NO framer drag system — so no touch-action hijack, and scrolling
+     inside the menu list keeps working untouched. Interactive children keep
+     their own taps via a 6px dead-zone; a real drag suppresses the click. */
+  const dragY = useMotionValue(0);
+  const suppressClick = React.useRef(false);
+  const dragState = React.useRef<{
+    startY: number;
+    lastY: number;
+    lastT: number;
+    vel: number;
+    moved: boolean;
+  } | null>(null);
+
+  const onRowPointerDown = (e: React.PointerEvent) => {
+    if (!open || dragState.current) return;
+    suppressClick.current = false;
+    const target = e.target as HTMLElement;
+    if (target.closest("a,button")) return; // interactive elements keep their own taps
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const st = {
+      startY: e.clientY,
+      lastY: e.clientY,
+      lastT: performance.now(),
+      vel: 0,
+      moved: false,
+    };
+    dragState.current = st;
+
+    const onMove = (ev: PointerEvent) => {
+      const now = performance.now();
+      const dt = Math.max(1, now - st.lastT);
+      st.vel = ((ev.clientY - st.lastY) / dt) * 1000;
+      st.lastY = ev.clientY;
+      st.lastT = now;
+      const dy = ev.clientY - st.startY;
+      if (!st.moved && Math.abs(dy) < 6) return;
+      st.moved = true;
+      dragY.set(dy > 0 ? dy : dy * 0.25); // rubber-band upward
+    };
+    const onEnd = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onEnd);
+      const s = dragState.current;
+      dragState.current = null;
+      if (!s?.moved) return;
+      suppressClick.current = true; // a drag is not a click
+      const dy = dragY.get();
+      if (dy > 88 || s.vel > 650) closeMenu();
+      animate(dragY, 0, SNAP_BACK);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onEnd);
+  };
+
+  const onRowClickCapture = (e: React.MouseEvent) => {
+    if (suppressClick.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClick.current = false;
+    }
+  };
 
   /* Track the resting pill width (fonts swapping can change it) */
   React.useEffect(() => {
@@ -285,29 +427,43 @@ export function Navbar() {
     }
   }, [open]);
 
+  /* ---- Scrim ----
+     A persistent layer whose opacity is a motion value (not an animation):
+     the enter/exit fade drives `scrimProg`, and dragging the capsule down
+     bleeds opacity out of it in real time — the whole scene dims and lifts
+     with the finger, exactly like a native sheet. */
+  const scrimProg = useMotionValue(0);
+  React.useEffect(() => {
+    const controls = animate(scrimProg, open ? 1 : 0, {
+      duration: 0.3,
+      ease: SHEET,
+    });
+    return () => controls.stop();
+  }, [open, scrimProg]);
+  const scrimOpacity = useTransform([scrimProg, dragY], (latest) => {
+    const [p, y] = latest as [number, number];
+    return Math.max(0, p * (1 - Math.min(Math.max(y, 0) / 240, 0.75)));
+  });
+
   /* The capsule is always an opaque "paper" surface. A 24px backdrop-blur used
-     to sit under it; every width frame (menu morph, older name tuck) forced the
-     compositor to re-blur the page behind it — shimmer and dropped frames on
-     mid/low-end phones. Opaque + border + layered shadow reads the same on this
+     to sit under it; every width frame (menu morph) forced the compositor to
+     re-blur the page behind it — shimmer and dropped frames on mid/low-end
+     phones. Opaque + border + layered shadow reads the same on this
      near-white/near-black canvas, and it never costs a repaint. */
   return (
     <MotionConfig reducedMotion="user">
       {/* Dim scrim behind the capsule — click anywhere outside closes */}
-      <AnimatePresence>
-        {open ? (
-          <motion.button
-            key="scrim"
-            type="button"
-            aria-label="Close menu"
-            onClick={closeMenu}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="fixed inset-0 z-[45] cursor-default bg-black/25 dark:bg-black/50"
-          />
-        ) : null}
-      </AnimatePresence>
+      <motion.button
+        type="button"
+        aria-label="Close menu"
+        tabIndex={open ? 0 : -1}
+        aria-hidden={!open}
+        onClick={closeMenu}
+        style={{ opacity: scrimOpacity }}
+        className={`fixed inset-0 z-[45] cursor-default bg-black/25 dark:bg-black/50 ${
+          open ? "" : "pointer-events-none"
+        }`}
+      />
 
       {/* Floating pill — die-hard fixed in place, identical at every scroll position.
           Mobile: safe-area + 16px — the 8-pt-grid / HIG-standard edge margin, so the
@@ -323,7 +479,7 @@ export function Navbar() {
           className="pointer-events-auto"
         >
           {/* THE MORPHING CAPSULE — the pill itself becomes the menu.
-              Width + corner radius animate between the resting pill and the
+              Width + corner radius spring between the resting pill and the
               expanded panel; the row inside spreads (justify-between) as the
               capsule grows, and the menu unfolds from under the same row —
               one continuous surface, nothing cross-fades, nothing jumps. */}
@@ -333,20 +489,15 @@ export function Navbar() {
             aria-modal={open ? true : undefined}
             aria-label={open ? "Site menu" : undefined}
             initial={false}
+            style={{ y: dragY }}
             animate={{
               width: open ? panelW : morph ? morph.from : undefined,
               borderRadius: open ? 28 : 999,
             }}
             transition={
               open
-                ? {
-                    width: { duration: 0.5, ease: SHEET },
-                    borderRadius: { duration: 0.5, ease: SHEET },
-                  }
-                : {
-                    width: { duration: 0.38, ease: SHEET },
-                    borderRadius: { duration: 0.38, ease: SHEET },
-                  }
+                ? { width: MORPH_OPEN, borderRadius: MORPH_OPEN }
+                : { width: MORPH_CLOSE, borderRadius: MORPH_CLOSE }
             }
             onAnimationComplete={() => {
               if (!open) {
@@ -360,42 +511,28 @@ export function Navbar() {
             <IdentityBar
               compactName={compactName}
               onNavigate={closeMenu}
+              onRowPointerDown={onRowPointerDown}
+              onRowClickCapture={onRowClickCapture}
+              dragHandle={open}
               action={
-                <button
+                <motion.button
                   ref={open ? closeBtnRef : menuBtnRef}
                   type="button"
                   onClick={open ? closeMenu : openMenu}
+                  whileTap={{ scale: 0.88 }}
+                  transition={TAP_SPRING}
                   aria-label={open ? "Close menu" : "Open menu"}
                   aria-haspopup="dialog"
                   aria-expanded={open}
                   className={SEGMENT_BUTTON + " relative mr-1"}
                 >
-                  {/* Two stacked glyphs cross-fade in place. The old
-                      AnimatePresence/popLayout swap measured layout mid-flight,
-                      which nudged the button by a sub-pixel on every toggle. */}
-                  <span className="relative grid size-6 place-items-center md:size-[18px]">
-                    <Menu
-                      className={
-                        "absolute inset-0 size-full transition-[opacity,transform] duration-200 " +
-                        (open
-                          ? "rotate-90 scale-90 opacity-0"
-                          : "rotate-0 scale-100 opacity-100")
-                      }
-                    />
-                    <X
-                      className={
-                        "absolute inset-0 size-full transition-[opacity,transform] duration-200 " +
-                        (open
-                          ? "rotate-0 scale-100 opacity-100"
-                          : "-rotate-90 scale-90 opacity-0")
-                      }
-                    />
-                  </span>
-                </button>
+                  <MenuGlyph open={open} />
+                </motion.button>
               }
             />
 
-            {/* Menu unfolds from under the pill row */}
+            {/* Menu unfolds from under the pill row — same spring as the
+                capsule so width and height land on one diagonal */}
             <AnimatePresence initial={false}>
               {open ? (
                 <motion.div
@@ -405,7 +542,7 @@ export function Navbar() {
                     height: "auto",
                     opacity: 1,
                     transition: {
-                      height: { duration: 0.5, ease: SHEET },
+                      height: MORPH_OPEN,
                       opacity: { duration: 0.26, ease: "easeOut" },
                     },
                   }}
@@ -413,7 +550,7 @@ export function Navbar() {
                     height: 0,
                     opacity: 0,
                     transition: {
-                      height: { duration: 0.36, ease: SHEET },
+                      height: MORPH_CLOSE,
                       opacity: { duration: 0.15, ease: "linear" },
                     },
                   }}
@@ -431,7 +568,7 @@ export function Navbar() {
                             key={item.href}
                             initial={{ opacity: 0, y: 18 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.4, delay: 0.08 + i * 0.03, ease: SHEET }}
+                            transition={{ ...ITEM_SPRING, delay: 0.08 + i * 0.03 }}
                           >
                             <Link
                               href={item.href}
@@ -464,7 +601,10 @@ export function Navbar() {
                             key={social.label}
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.36, delay: 0.16 + i * 0.035, ease: SHEET }}
+                            transition={{
+                              ...ITEM_SPRING,
+                              delay: 0.16 + i * 0.035,
+                            }}
                           >
                             <a
                               href={social.href}
@@ -485,9 +625,8 @@ export function Navbar() {
                           initial={{ opacity: 0, y: 14 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{
-                            duration: 0.36,
+                            ...ITEM_SPRING,
                             delay: 0.16 + socials.length * 0.035,
-                            ease: SHEET,
                           }}
                           className="mt-auto pt-5"
                         >
@@ -519,20 +658,21 @@ export function Navbar() {
                       initial={{ opacity: 0, y: 18 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{
-                        duration: 0.4,
+                        ...ITEM_SPRING,
                         delay: 0.08 + navItems.length * 0.03,
-                        ease: SHEET,
                       }}
                       className="px-4 pb-4 pt-3 md:px-6 md:pb-6"
                     >
-                      <Link
+                      <MotionLink
                         href="/#contact"
                         onClick={closeMenu}
+                        whileTap={{ scale: 0.97 }}
+                        transition={TAP_SPRING}
                         className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background transition-opacity duration-300 hover:opacity-85 active:opacity-80"
                       >
                         Let’s Talk
                         <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                      </Link>
+                      </MotionLink>
                     </motion.div>
                   </nav>
                 </motion.div>

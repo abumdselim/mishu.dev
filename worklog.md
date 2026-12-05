@@ -568,3 +568,22 @@ Stage Summary:
 - Mishu Diary is now two-layer protected inside Telegram: signed Telegram identity (owner only) + the same passcode as mishu.dev/app (PBKDF2-verified, 8h unlock token, KV rate limiting) — security intact when opened from Telegram
 - Every Telegram input path (mini app tabs + bot commands) is proven by direct D1 checks to write the right fields into the right database/table, with cleanup and baseline restored after each run
 - Canonical verification: scripts/verify_mishu_stack.py 57/57 PASS (run with WEBHOOK_SECRET env), plus scripts/verify_passcode_gate.py 21/21
+
+---
+Task ID: navbar-spring-polish
+Agent: Main agent (Z.ai)
+Task: User asked (in Bangla) — make the header pill design extremely smooth at the highest level, on all devices, including everything tied to it: menu opening, menu closing, every interaction
+
+Work Log:
+- Motion system overhaul in src/components/portfolio/navbar.tsx: replaced all fixed-duration tweens with critically-damped springs (damping = 2·sqrt(stiffness), zero overshoot) — MORPH_OPEN 190/27.6 for capsule width/radius + panel height (shared spring so the expanding corner travels one diagonal), MORPH_CLOSE 260/32.2, ITEM_SPRING 380/34 for staggered menu items. Springs carry velocity through interruption: rapid open/close toggling mid-animation glides instead of restarting
+- Drag-to-dismiss (iOS-sheet style): while the menu is open the identity row doubles as a drag handle — pull it down and the capsule follows the finger (y motion value), the scrim bleeds opacity in real time (scrimProg motion value × drag progress, useTransform); past 88px distance OR 650px/s velocity the menu dismisses and the capsule retracts into the pill, otherwise it springs back (SNAP_BACK 420/38). Implemented with pure pointer events (mouse/touch/pen) + a 6px dead-zone — deliberately NOT framer's drag system, so no touch-action hijack and scrolling inside the menu list is untouched; a completed drag suppresses the trailing click via click-capture; upward drag rubber-bands at 0.25 resistance
+- True glyph morph: the hamburger/X crossfade (two stacked lucide icons) replaced with three motion spans that physically travel into an X (y ±5 → 0, rotate ±45, middle line fades + scales) on TAP_SPRING 600/32 — no mid-flight illusion break
+- Tactile press feedback: whileTap spring scale on the menu button (0.88), theme dial (0.88), Let's Talk links (0.92/0.97), identity link (0.97)
+- Theme toggle (src/components/theme-toggle.tsx): converted to motion.button with whileTap; the contrast dial now flips half a turn (spring 300/26) as the theme flips
+- Scrim reworked from AnimatePresence to a persistent layer driven by a scrimProg motion value so the drag coupling works; pointer-events/tabIndex/aria-hidden follow open state
+- Legacy: name tuck keeps the SHEET tween (spring can't target width "auto" reliably); scrim fade keeps SHEET; scroll lock, focus hand-off, Escape, gutter compensation all unchanged
+
+Stage Summary:
+- Menu open/close now spring-driven end to end: capsule morph, panel unfold, stagger, scrim, glyph — one coherent physics system, no tween/spring mismatch
+- New gesture: grab the pill row while the menu is open and pull down to dismiss (or flick); verified by real mouse events — drag 124px dismisses, slow 36px drag springs back and stays open, fast flick dismisses, click dead-zone keeps taps crisp
+- Rapid-toggle interruption verified (open→180ms→close→120ms→open→150ms→close lands closed, zero console errors/warnings); tsc clean for src (bot/ has pre-existing unrelated errors), eslint clean, production build passed

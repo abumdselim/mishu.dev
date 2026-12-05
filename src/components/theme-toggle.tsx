@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 
 /* Custom contrast-dial icon — half inked circle, unique to this system.
@@ -40,11 +41,14 @@ export function ThemeToggle({
   bare?: boolean;
 }) {
   const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === "dark";
 
   return (
-    <button
+    <motion.button
       type="button"
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      onClick={() => setTheme(dark ? "light" : "dark")}
+      whileTap={{ scale: 0.88 }}
+      transition={{ type: "spring", stiffness: 600, damping: 32 }}
       aria-label="Toggle color theme"
       className={
         (bare
@@ -53,7 +57,16 @@ export function ThemeToggle({
         (className ?? "")
       }
     >
-      <ContrastIcon className="size-6" />
-    </button>
+      {/* The dial flips half a turn as the theme flips — a physical gesture
+          that mirrors what just happened on the page */}
+      <motion.span
+        className="grid place-items-center"
+        initial={false}
+        animate={{ rotate: dark ? 180 : 0 }}
+        transition={{ type: "spring", stiffness: 300, damping: 26 }}
+      >
+        <ContrastIcon className="size-6" />
+      </motion.span>
+    </motion.button>
   );
 }
