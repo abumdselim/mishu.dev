@@ -53,6 +53,13 @@ export type Venture = {
   metrics: { value: string; label: string }[];
 };
 export type SkillGroup = { title: string; caption: string; items: string[] };
+export type Chapter = {
+  label: string;
+  slug: string;
+  href: string;
+  icon: string;
+  accent: string;
+};
 
 export const profile = data.profile;
 export const socials: SocialLink[] = data.socials;
@@ -74,5 +81,6 @@ export const sections = data.sections as Record<string, SectionHeading>;
 export const marqueeItems: string[] = data.marqueeItems;
 export const services: Service[] = data.services;
 export const experience: ExperienceItem[] = data.experience;
-export const ventures: Venture[] = data.ventures;
+export const ventures = data.ventures as Venture[];
 export const skillGroups: SkillGroup[] = data.skillGroups;
+export const chapters: Chapter[] = data.chapters;

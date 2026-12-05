@@ -659,3 +659,20 @@ Stage Summary:
 - Site is now dark-only, flat, loud: white Poppins type on near-black, flame/sun/volt/white buttons, white-bordered floating slides as the hero's content spine; no gradients or shadows anywhere
 - Pill: white capsule on dark with flame CTA, theme toggle retired (dark-only)
 - All copy still JSON-driven; blog slide pulls the latest post from content/blog-posts.json
+
+---
+Task ID: homepage-ia-restructure
+Agent: Main agent (Z.ai)
+Charter: MASTER CHARTER v2.0 (Mode C, Large — new homepage IA, corporate-polished low-text)
+Task: Founder (Bangla) — whole site extremely colorful (deep black, vivid yellow, full white, vivid blue, orange); homepage corporate-polished, NOT text-heavy, details on inner pages. Section order: Hero → Intactic "Working Now" card → Vision → Work Log (tree: Intactic trunk + projects, position below, 2-3 line regular-font description) → Tech stack → one-line chapters strip (Case Studies · Research · Blog · Learn With Me · Findings · Opinions, icons, slides right-to-left on small screens) → Collaborate with me → Contact → Footer. Then: git push + Cloudflare deploy + live check.
+
+Work Log:
+- content/portfolio.json: new navItems (7 anchors), hero CTA -> /#working-now; sections workingNow/vision/worklog/stack/chapters/collaborate added (legacy keys kept for the bot); experience summaries enriched to 2-3 sourced lines + independent-practice branch; chapters array (6 items, lucide icon + flame/sun/volt/white accent); title2 strings get trailing spaces so the outline span keeps its gap
+- New components: vision.tsx (focus statement huge, AI-native in flame, outline tail + vision banner); worklog.tsx (rail tree: flame trunk node + Intactic card with NOW pulse, branch cards with colored nodes, elbow connectors, role + 2-3 line descriptions); chapters.tsx (one-line desktop row, right-to-left marquee on small screens, colored lucide icons); collaborate.tsx (3 service cards with flame/sun/volt accent bars)
+- ventures.tsx -> Working Now: id/aria/heading sections.workingNow (fallback ventures), description paragraph stripped (low text); radial glow + pointer spotlight removed properly this time (previous sweep lost them to a patch-file exit)
+- skills.tsx: id=stack, JSON-driven heading with fallback, per-group flame/sun/volt/white markers; hero.tsx slide links -> /chapters/learn-with-me, /#working-now, /#vision, /#collaborate; blog-post-view back link -> /blog
+- Routes: page.tsx new order (Hero, Marquee, Ventures, Vision, Worklog, Skills, Chapters, Collaborate, Contact, Footer); /blog index page added (Writing view + chrome); /chapters/[slug] static pages (5 chapters) + chapter-view.tsx with tag-filtered entries, honest empty state -> /blog; about.tsx + experience.tsx deleted (replaced); chapters meta moved to server-safe lib/chapters.ts (client-module import broke generateStaticParams); ventures cast fixes pre-existing tsc status mismatch
+- Verification: tsc src/ clean, eslint clean, static export build exit 0 (out/chapters/*, out/blog); browser: working-now card, vision, tree (trunk + 4 branches), stack markers, one-line strip + mobile marquee, collaborate cards, chapter page (Learn With Me) all verified; no horizontal overflow at 390px; console clean (dev fast-refresh warning only)
+
+Deploy:
+- Sandbox has no Cloudflare creds and wrangler is unauthenticated; deploy runs via push -> Workers Builds (Git integration, build command from wrangler.jsonc: npm install && CF_EXPORT=1 npm run build:cf, assets out/). Live check on https://mishu.dev follows in-session; failures fixed and redeployed.

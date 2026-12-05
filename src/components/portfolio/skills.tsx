@@ -12,23 +12,30 @@ export function Skills() {
   const { sections, skillGroups } = usePortfolio();
   const [activeTab, setActiveTab] = React.useState(0);
   const activeGroup = skillGroups[activeTab] || skillGroups[0];
+  /* Per-group accent markers — flame / sun / volt / white rhythm */
+  const ACCENTS = ["bg-flame", "bg-sun", "bg-volt", "bg-white"];
 
   return (
-    <section id="skills" className="scroll-mt-24" aria-label="Skills and capabilities">
+    <section id="stack" className="scroll-mt-24" aria-label="Tech stack I use">
       <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-8 md:py-32">
         <SectionHeading
-          index={sections.skills.index}
-          eyebrow={sections.skills.eyebrow}
-          meta={sections.skills.meta}
+          index={sections.stack?.index ?? sections.skills.index}
+          eyebrow={sections.stack?.eyebrow ?? sections.skills.eyebrow}
+          meta={sections.stack?.meta ?? sections.skills.meta}
           title={
             <>
-              {sections.skills.title1}
+              {sections.stack?.title1 ?? sections.skills.title1}
               <br />
-              {sections.skills.title2}
-              <span className="text-outline">{sections.skills.title2Outline}</span>
+              {sections.stack?.title2 ?? sections.skills.title2}
+              <span className="text-outline">
+                {sections.stack?.title2Outline ?? sections.skills.title2Outline}
+              </span>
             </>
           }
-          description="Tools I trust, wearing their official marks. Boring on purpose — the creativity goes into the product."
+          description={
+            sections.stack?.description ??
+            "Tools I trust, wearing their official marks. Boring on purpose — the creativity goes into the product."
+          }
         />
 
         {/* Mobile category tab buttons */}
@@ -103,8 +110,12 @@ export function Skills() {
               <div className="relative h-full">
                 <Corners />
                 <div className="flex h-full flex-col border border-border">
-                  <div className="flex items-baseline justify-between border-b border-border px-6 py-4">
-                    <h3 className="font-display text-lg font-semibold tracking-tight">
+                  <div className="flex items-center justify-between border-b border-border px-6 py-4">
+                    <h3 className="flex items-center gap-3 font-display text-lg font-semibold tracking-tight">
+                      <span
+                        aria-hidden="true"
+                        className={`size-2 shrink-0 ${ACCENTS[gi % ACCENTS.length]}`}
+                      />
                       {group.title}
                     </h3>
                     <span className="[text-wrap:balance] font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">

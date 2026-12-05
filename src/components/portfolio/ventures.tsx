@@ -97,15 +97,6 @@ function MarkStage() {
   return (
     <div className="flex flex-col items-start gap-7 md:col-span-5">
       <div className="relative w-full max-w-[330px] [perspective:900px]">
-        {/* Glow pooled behind the mark */}
-        <div
-          aria-hidden="true"
-          className="absolute -inset-10 opacity-60 blur-3xl"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 45%, rgba(255,255,255,0.14), transparent 65%)",
-          }}
-        />
         <motion.div
           onPointerMove={onTilt}
           onPointerLeave={onTiltEnd}
@@ -160,15 +151,6 @@ function IntacticSpotlight({ venture }: { venture: Venture }) {
         className="relative overflow-hidden border border-border text-white"
         style={{ backgroundColor: NAVY }}
       >
-        {/* Pointer spotlight */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(620px circle at var(--mx, 72%) var(--my, 18%), rgba(255,255,255,0.08), transparent 70%)",
-          }}
-        />
         {/* Blueprint grid */}
         <div
           aria-hidden="true"
@@ -214,9 +196,6 @@ function IntacticSpotlight({ venture }: { venture: Venture }) {
 
             <p className="max-w-xl text-lg font-semibold leading-snug text-white md:text-xl">
               {venture.tagline}
-            </p>
-            <p className="max-w-xl text-[15px] font-medium leading-relaxed text-white/90">
-              {venture.description}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -320,12 +299,14 @@ function IntacticGroupTile() {
 
 export function Ventures() {
   const { sections, ventures } = usePortfolio();
-  const heading = sections.ventures;
+  /* Live bot payloads may predate the "workingNow" heading — fall back to
+     the legacy ventures heading so the section always renders. */
+  const heading = sections.workingNow ?? sections.ventures;
   const intactic = ventures.find((v) => v.slug === "intactic");
   const group = ventures.find((v) => v.slug === "intactic-group");
 
   return (
-    <section id="ventures" className="scroll-mt-24" aria-label="Ventures">
+    <section id="working-now" className="scroll-mt-24" aria-label="Working now">
       <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-8 md:py-32">
         <SectionHeading
           index={heading.index}

@@ -76,20 +76,24 @@
       "href": "/#top"
     },
     {
-      "label": "About",
-      "href": "/#about"
+      "label": "Working Now",
+      "href": "/#working-now"
     },
     {
-      "label": "Experience",
-      "href": "/#experience"
+      "label": "Vision",
+      "href": "/#vision"
     },
     {
-      "label": "Ventures",
-      "href": "/#ventures"
+      "label": "Work Log",
+      "href": "/#worklog"
     },
     {
-      "label": "Writing",
-      "href": "/#writing"
+      "label": "Stack",
+      "href": "/#stack"
+    },
+    {
+      "label": "Collaborate",
+      "href": "/#collaborate"
     },
     {
       "label": "Contact",
@@ -130,7 +134,7 @@
     "cta": {
       "status": "Open for select work",
       "primary": "Explore the work",
-      "primaryHref": "/#ventures",
+      "primaryHref": "/#working-now",
       "secondary": "Get in touch",
       "secondaryHref": "/#contact",
       "scrollLabel": "Scroll"
@@ -210,34 +214,23 @@
   "experience": [
     {
       "period": "",
-      "years": "",
-      "role": "Co-Founder",
-      "company": "Intactic Group",
-      "location": "",
-      "type": "",
-      "summary": "Co-founded the Intactic Group.",
-      "highlights": [],
-      "stack": []
-    },
-    {
-      "period": "",
-      "years": "",
+      "years": "2026 —",
       "role": "Founder & CTO",
       "company": "Intactic",
       "location": "",
       "type": "",
-      "summary": "Founded Intactic — workflow automation for operations teams.",
+      "summary": "Founded Intactic in 2026 to build workflow automation for operations teams. AI-native systems that operations teams run their day on — I lead product and engineering as CTO.",
       "highlights": [],
       "stack": []
     },
     {
       "period": "",
-      "years": "",
-      "role": "Founder",
-      "company": "Chattametro",
+      "years": "2026 —",
+      "role": "Co-Founder",
+      "company": "Intactic Group",
       "location": "",
       "type": "",
-      "summary": "Founded Chattametro, an e-commerce venture.",
+      "summary": "Co-founded the Intactic Group — the parent company behind the Intactic ventures. It houses the operating companies and the commercial side of the work.",
       "highlights": [],
       "stack": []
     },
@@ -248,7 +241,29 @@
       "company": "Shamlai",
       "location": "",
       "type": "",
-      "summary": "Founded Shamlai — offline-first, AI-driven shop management software.",
+      "summary": "Founded Shamlai — offline-first, AI-driven shop management software. Built for small shops that have to keep trading through patchy networks.",
+      "highlights": [],
+      "stack": []
+    },
+    {
+      "period": "",
+      "years": "",
+      "role": "Founder",
+      "company": "Chattametro",
+      "location": "",
+      "type": "",
+      "summary": "Founded Chattametro, an e-commerce venture. Built and operated the store end-to-end — catalog, checkout and fulfillment.",
+      "highlights": [],
+      "stack": []
+    },
+    {
+      "period": "",
+      "years": "",
+      "role": "Independent Software Engineer",
+      "company": "Fiverr & Upwork",
+      "location": "",
+      "type": "",
+      "summary": "Designed and shipped software independently for clients around the world. Full-stack delivery — scoping, architecture, build and launch.",
       "highlights": [],
       "stack": []
     }
@@ -356,7 +371,7 @@
       "description": "Building the product is where engineering judgment meets commercial instinct — Intactic is the venture that focus runs through."
     },
     "skills": {
-      "index": "05",
+      "index": "04",
       "eyebrow": "Capabilities",
       "meta": "Official marks only",
       "title1": "The stack,",
@@ -372,7 +387,7 @@
       "title2Outline": "essays."
     },
     "contact": {
-      "index": "08",
+      "index": "07",
       "eyebrow": "Transmission",
       "meta": "",
       "title1": "Open a ",
@@ -381,6 +396,104 @@
       "description": "A product to build, a venture to discuss, or a hard problem worth solving — my inbox is always open. I reply within 48 hours.",
       "cardLabel": "Channel — Direct",
       "onlineLabel": "Online"
+    },
+    "workingNow": {
+      "index": "01",
+      "eyebrow": "Working now",
+      "meta": "The current project",
+      "title1": "Working",
+      "title2": "now — ",
+      "title2Outline": "Intactic.",
+      "description": "One project gets the hours: the primary venture, built end-to-end."
+    },
+    "vision": {
+      "index": "02",
+      "eyebrow": "Vision",
+      "meta": "Where this is going",
+      "title1": "Software that",
+      "title2": "",
+      "title2Outline": "disappears.",
+      "description": "AI-native systems do the work inside the work — that is what comes after software."
+    },
+    "worklog": {
+      "index": "03",
+      "eyebrow": "Work log",
+      "meta": "Projects on record",
+      "title1": "The work",
+      "title2": "",
+      "title2Outline": "tree.",
+      "description": "Intactic at the trunk — the ventures and practice that grew into it."
+    },
+    "stack": {
+      "index": "04",
+      "eyebrow": "Tech stack I use",
+      "meta": "Official marks only",
+      "title1": "The stack,",
+      "title2": "",
+      "title2Outline": "certified.",
+      "description": "Tools I trust, wearing their official marks. Boring on purpose — the creativity goes into the product."
+    },
+    "chapters": {
+      "index": "05",
+      "eyebrow": "Read & learn",
+      "meta": "The library",
+      "title1": "Case studies,",
+      "title2": "notes & ",
+      "title2Outline": "opinions.",
+      "description": "The written side — shipped lessons, findings and opinions."
+    },
+    "collaborate": {
+      "index": "06",
+      "eyebrow": "Collaborate with me",
+      "meta": "Three ways in",
+      "title1": "Let’s build",
+      "title2": "",
+      "title2Outline": "together.",
+      "description": "Pick a lane — every engagement runs founder-to-founder."
     }
-  }
+  },
+  "chapters": [
+    {
+      "label": "Case Studies",
+      "slug": "case-studies",
+      "href": "/chapters/case-studies",
+      "icon": "briefcase",
+      "accent": "flame"
+    },
+    {
+      "label": "Research",
+      "slug": "research",
+      "href": "/chapters/research",
+      "icon": "flask-conical",
+      "accent": "volt"
+    },
+    {
+      "label": "Blog",
+      "slug": "blog",
+      "href": "/blog",
+      "icon": "newspaper",
+      "accent": "sun"
+    },
+    {
+      "label": "Learn With Me",
+      "slug": "learn-with-me",
+      "href": "/chapters/learn-with-me",
+      "icon": "book-open",
+      "accent": "white"
+    },
+    {
+      "label": "Findings",
+      "slug": "findings",
+      "href": "/chapters/findings",
+      "icon": "search",
+      "accent": "flame"
+    },
+    {
+      "label": "Opinions",
+      "slug": "opinions",
+      "href": "/chapters/opinions",
+      "icon": "message-circle",
+      "accent": "volt"
+    }
+  ]
 }

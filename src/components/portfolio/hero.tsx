@@ -261,7 +261,7 @@ export function Hero() {
           eyebrow="Status"
           statement="Open for select work."
           cta={heroIntro.cta.secondary}
-          href={heroIntro.cta.secondaryHref}
+          href="/#collaborate"
           chipClass="bg-flame"
         />
       </>
@@ -276,21 +276,21 @@ export function Hero() {
           eyebrow="Learn with me"
           statement="Engineering notes and essays, written to be useful."
           cta="Start learning"
-          href="/#writing"
+          href="/chapters/learn-with-me"
           chipClass="bg-sun"
         />
         <TextSlide
           eyebrow={sections.ventures.eyebrow}
           statement="The ventures behind the work."
           cta={heroIntro.cta.primary}
-          href={heroIntro.cta.primaryHref}
+          href="/#working-now"
           chipClass="bg-volt"
         />
         <TextSlide
           eyebrow="The vision"
           statement="What comes after software."
           cta="See the vision"
-          href="/#about"
+          href="/#vision"
           chipClass="bg-white"
         />
       </>

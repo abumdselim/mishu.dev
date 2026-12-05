@@ -24,6 +24,7 @@ import type {
   Venture,
   SkillGroup,
   SectionHeading,
+  Chapter,
 } from "@/lib/portfolio-data";
 import type { Post } from "@/lib/blog-posts";
 
@@ -42,6 +43,9 @@ export type PortfolioData = {
   ventures: Venture[];
   skillGroups: SkillGroup[];
   sections: Record<string, SectionHeading>;
+  /** Live bot payloads may predate the chapters strip — the consumer
+      falls back to the build-time list when this is undefined. */
+  chapters?: Chapter[];
 };
 
 type LiveMeta = {

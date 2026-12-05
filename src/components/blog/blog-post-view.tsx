@@ -53,7 +53,7 @@ export function BlogPostView({
             <Reveal y={16}>
               <div className="flex items-center justify-between">
                 <Link
-                  href="/#writing"
+                  href="/blog"
                   className="group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <span aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-x-1">
