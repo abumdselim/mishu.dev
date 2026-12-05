@@ -676,3 +676,25 @@ Work Log:
 
 Deploy:
 - Sandbox has no Cloudflare creds and wrangler is unauthenticated; deploy runs via push -> Workers Builds (Git integration, build command from wrangler.jsonc: npm install && CF_EXPORT=1 npm run build:cf, assets out/). Live check on https://mishu.dev follows in-session; failures fixed and redeployed.
+
+Deploy finding (in-session check):
+- Push ca02254 landed on GitHub (main). Live check on https://mishu.dev after ~20 min: origin still serves the PRE-dark-redesign build (themeColor #fcfcfc, no Poppins) — i.e. Workers Builds did not deploy commit 7bcb68d either. Conclusion: the Cloudflare Git integration is not currently building pushes; local wrangler deploy is impossible from this sandbox (no CLOUDFLARE_API_TOKEN/ACCOUNT_ID, wrangler unauthenticated, OAuth cache absent, .env holds only DATABASE_URL).
+- Needed to finish the deploy (any one): (a) run with creds: CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npx wrangler deploy (build command in wrangler.jsonc is verified working — local static export exit 0), or (b) connect the repo in the dashboard: Workers & Pages -> mishu-site -> Settings -> Builds -> Connect (production branch main), then re-push or use the bot's /deploy.
+
+---
+Task ID: cloudflare-deploy-live-check
+Agent: Main agent (Z.ai)
+Charter: MASTER CHARTER v2.0 (Mode C, deploy-completion + failure-fix loop)
+Task: Founder supplied Cloudflare account ID + API token (+ R2/GitLab tokens, not needed for this pipeline). Deploy mishu.dev, check failures, fix, redeploy.
+
+Work Log:
+- Token verified via /accounts/{id}/tokens/verify (account-scoped; /user/tokens/verify rejects account tokens — first "Invalid token" was the wrong endpoint, not a bad token). wrangler whoami: Abu Md. Selim, account match.
+- Deploy 1 (efbbafeb): wrangler deploy (build command from wrangler.jsonc: npm install && CF_EXPORT=1 npm run build:cf) — exit 0, 96 assets, custom domains persist.
+- LIVE FAILURE FOUND: homepage blanked with Next "Application error: a client-side exception". Local static export + injected live KV payload isolated the cause: the bot's KV payload (synced 2026-11-29) predates the new IA — vision.tsx and collaborate.tsx read sections.vision / sections.collaborate unguarded (other new sections already had fallbacks). Fixed both with build-time default fallbacks (same pattern as worklog/chapters/ventures/skills).
+- Deploy 2 (b255d2bd): exit 0. Live verified: all 7 sections render, /blog + 5 /chapters/* routes 200, blog post 200, /api/live-content 200, no page errors, no horizontal overflow at 390px, mobile tree renders.
+- LIVE CONTENT SYNC: the bot KV still served pre-IA content (old "Experience" heading over the new tree, missing chapters/nav). KV keys live:portfolio / live:posts / live:meta (site-worker/index.ts). Compared KV vs repo: KV contains founder Telegram edits NOT in repo (heroIntro.aliasLines "A Wanderer / Or a Pied Crested Cuckoo", 4 ventures incl. chattmetro/shamlai, older bio) plus a bot mojibake bug (em-dash written as latin-1 â). scripts/sync_kv_merge.py: normalize mojibake → per-string merge (identical-after-fix takes repo's clean text, genuine diffs keep the founder's edit) → force IA fields from repo (navItems, chapters, experience, sections.workingNow/vision/worklog/stack/chapters/collaborate/contact, heroIntro.cta.primaryHref) → KV missing-key handling for heroIntro.subline (absent, not cleared → repo value kept). PUT live:portfolio + live:meta (updatedAt bumped, lastCommit preserved) → 200 both.
+- Final live check: /api/live-content serves new IA + founder edits intact; homepage shows "03 WORK LOG — The work tree." with Intactic trunk + 4 branches, 6 chapter links, no errors.
+- Credentials: used inline env vars only; never written to any file, commit or this log. R2 S3 keys and GitLab/feed/email tokens were not needed for this pipeline.
+
+Deploy:
+- Live: https://mishu.dev (version b255d2bd). Workers Builds git auto-deploy still not firing (origin was 2+ commits stale before this deploy) — deploys now possible via wrangler with the founder token, or connect the repo in dashboard: Workers & Pages -> mishu-site -> Settings -> Builds -> Connect.

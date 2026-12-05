@@ -35,7 +35,18 @@ function Statement({ focus }: { focus: string }) {
 
 export function Vision() {
   const { profile, sections } = usePortfolio();
-  const heading = sections.vision;
+  /* Bot payloads predating the vision section have no "vision" key —
+     fall back to the build-time default so the section always renders. */
+  const heading = sections.vision ?? {
+    index: "02",
+    eyebrow: "Vision",
+    meta: "Where this is going",
+    title1: "Software that",
+    title2: "",
+    title2Outline: "disappears.",
+    description:
+      "AI-native systems do the work inside the work — that is what comes after software.",
+  };
   const reduce = useReducedMotion() ?? false;
 
   return (

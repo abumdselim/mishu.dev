@@ -20,7 +20,17 @@ const ACCENT_BARS = ["bg-flame", "bg-sun", "bg-volt"];
 
 export function Collaborate() {
   const { sections, services } = usePortfolio();
-  const heading = sections.collaborate;
+  /* Bot payloads predating the collaborate section have no "collaborate"
+     key — fall back to the build-time default so the section always renders. */
+  const heading = sections.collaborate ?? {
+    index: "06",
+    eyebrow: "Collaborate with me",
+    meta: "Three ways in",
+    title1: "Let’s build",
+    title2: "",
+    title2Outline: "together.",
+    description: "Pick a lane — every engagement runs founder-to-founder.",
+  };
 
   return (
     <section id="collaborate" className="scroll-mt-24" aria-label="Collaborate with me">
