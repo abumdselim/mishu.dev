@@ -257,7 +257,7 @@
       "slug": "intactic-group",
       "name": "Intactic Group",
       "tagline": "The parent group of the Intactic companies.",
-      "description": "Co-founded by Mishu â the group company behind the Intactic ventures.",
+      "description": "Co-founded by Mishu — the group company behind the Intactic ventures.",
       "year": "",
       "hq": "",
       "role": "Co-Founder",
@@ -269,35 +269,11 @@
       "slug": "intactic",
       "name": "Intactic",
       "tagline": "Workflow automation for operations teams.",
-      "description": "Founded and led as CTO by Mishu â workflow automation for operations teams.",
+      "description": "Founded and led as CTO by Mishu — Intactic builds workflow automation that operations teams run their day on.",
       "year": "",
       "hq": "",
       "role": "Founder & CTO",
       "href": "https://intactic.net",
-      "status": "Active",
-      "metrics": []
-    },
-    {
-      "slug": "chattametro",
-      "name": "Chattametro",
-      "tagline": "E-commerce venture.",
-      "description": "An e-commerce venture founded by Mishu.",
-      "year": "",
-      "hq": "",
-      "role": "Founder",
-      "href": "https://chattametro.com",
-      "status": "Active",
-      "metrics": []
-    },
-    {
-      "slug": "shamlai",
-      "name": "Shamlai",
-      "tagline": "Offline-first, AI-driven shop management software.",
-      "description": "Shop management software â offline-first and AI-driven.",
-      "year": "",
-      "hq": "",
-      "role": "Founder",
-      "href": "https://shamlai.app",
       "status": "Active",
       "metrics": []
     }
@@ -373,9 +349,10 @@
       "index": "03",
       "eyebrow": "Ventures",
       "meta": "Founder of record",
-      "title1": "Four companies,",
-      "title2": "one ",
-      "title2Outline": "appetite."
+      "title1": "Intactic —",
+      "title2": "software with ",
+      "title2Outline": "skin in the game.",
+      "description": "Building the product is where engineering judgment meets commercial instinct — Intactic is the venture that focus runs through."
     },
     "skills": {
       "index": "05",

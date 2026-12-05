@@ -606,3 +606,19 @@ Work Log:
 Stage Summary:
 - The open menu now behaves like a native sheet end to end: draggable from anywhere (scroll wins where the list overflows), focus-trapped for keyboard users, text-selection-safe for mouse users, and with a physical depth cue on open
 - Verification: eslint clean, tsc clean for src (bot/ pre-existing errors unrelated), production build passed; browser tests at 390x844 + 1280x800: touch drag from a nav row dismisses, mouse row drag dismisses (regression), slow 34px drag springs back and stays open with userSelect restored, 15-Tab focus trap holds, rapid toggles land closed, zero console errors/warnings
+
+---
+Task ID: ventures-intactic-rebuild
+Agent: Main agent (Z.ai)
+Charter: MASTER CHARTER v2.0 (Mode C, Medium — bespoke section rebuild)
+Task: Founder (of Intactic) uploaded Intactic.zip (logo/icons) and asked to rebuild the Ventures section focused on Intactic with a very interactive design; Shamlai/Chattametro removed from the section
+
+Work Log:
+- Assets: extracted Intactic.zip (scratch dir). Logo SVGs 1/2/3 byte-identical; navy brand color #0C162C measured from the official export. Copied official SVGs to public/ventures/intactic-logo.svg + intactic-wordmark.svg. Skipped the 10000px PNG export (weight); icon geometry taken verbatim from the official SVG path
+- New icon component src/components/icons/intactic-mark.tsx: exact official pinwheel path (single connected outline — decomposing into blocks would falsify brand geometry, so animations use the exact path), plus static IntacticIconMark (currentColor)
+- Rebuilt src/components/portfolio/ventures.tsx as an Intactic-only section: navy blueprint spotlight panel (draw-on outline -> solid fill via framer pathLength on the official path, pointer-reactive 3D tilt with springs, pointer-tracked spotlight via CSS vars set imperatively, blueprint grid + registration marks, white wordmark img, ACTIVE stamp, VISIT INTACTIC.NET white CTA) + slim Intactic Group dossier row (invert-on-hover actions, tile mark). Reduced-motion users get the finished mark instantly (useReducedMotion); tilt/spotlight skip touch pointers
+- Data still JSON-driven: content/portfolio.json sections.ventures copy rewritten ("Intactic — software with skin in the game." + description) and ventures array trimmed to intactic + intactic-group (scripts/update_intactic_json.py). Hero bio text still mentions Chattametro/Shamlai (out of scope, flagged to owner)
+- Verification: eslint + tsc clean for changed files, production build exit 0; browser checks at 1280x900 + 390x844 in light and dark: section renders correctly, draw-on animation completes, spotlight --mx var and tilt transform respond to pointer, ACTIVE/CTA/Group row all present, zero console errors/warnings
+
+Stage Summary:
+- Ventures section is now an Intactic brand spotlight using the official logo geometry; other ventures left the section by owner brief (JSON keeps only the two Intactic entities; hero copy untouched)
