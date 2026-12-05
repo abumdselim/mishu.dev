@@ -622,3 +622,21 @@ Work Log:
 
 Stage Summary:
 - Ventures section is now an Intactic brand spotlight using the official logo geometry; other ventures left the section by owner brief (JSON keeps only the two Intactic entities; hero copy untouched)
+
+---
+Task ID: hero-corporate-rebuild
+Agent: Main agent (Z.ai)
+Charter: MASTER CHARTER v2.0 (Mode C, Medium — hero rebuild + vision banner)
+Task: Founder asked (Bangla) — update bio (Intactic founded 2026, before that independent Fiverr/Upwork work), rebuild the hero modern/simple/corporate-grade (same-photo design removed; pill photo stays), put the uploaded "THE FUTURE STARTS WITH AI" banner in a vision section, and make everything super professional, responsive, modern, interactive
+
+Work Log:
+- Images: uploaded assets processed via scripts/prepare_hero_images.py -> public/mishu-hero-portrait.jpg (800px corporate studio portrait, 106KB) and public/vision-banner.jpg (2400px brand banner, 97KB); the 6000px original and 1.5MB portrait stay out of the repo
+- JSON (scripts/update_hero_json.py): heroIntro.aliasLines -> ["Building AI-native systems,", "what comes after software."] + new heroIntro.subline (Founder & CTO at Intactic est. 2026, prior independent Fiverr/Upwork engineering); profile.bio[1] rewritten (Intactic 2026 + Fiverr/Upwork, Chattametro/Shamlai removed per earlier brief); ventures intactic year = 2026
+- Mojibake repair (scripts/fix_json_mojibake.py): 9 double-encoded UTF-8 strings fixed across the file (bio, heroPlate Base, services, experience, contact) — em dashes now render correctly
+- hero.tsx rebuilt corporate-grade: typewriter removed; masked staggered line reveal for the value-proposition H1 (line 2 in the site's outline style), subline with est. 2026 + Fiverr/Upwork, status pill + CTAs kept; right column = new corporate portrait in a clean plate (Corners + "MISHU — FOUNDER & CTO / EST. 2026" caption strip) with soft cursor parallax (springs, reduced-motion aware) and the old magazine spec card replaced by a slim 2x2 fact ledger from heroPlate; bottom bar unchanged
+- about.tsx: new VisionBanner editorial plate between bio and services — mono caption strip (VISION — profile.focus | EST. 2026), the brand banner settling from 1.055 zoom on first view (reduced-motion static), caption row with "Inside the venture" link to /#ventures; full image always visible (h-auto, no crop of the baked-in headline)
+- Verification: eslint/tsc clean for hero+about, production build exit 0; browser checks: desktop 1280 light+dark, mobile 390 (hero + banner, no overflow, banner text uncropped), portrait parallax responds (transform verified), zero console errors/warnings
+
+Stage Summary:
+- Hero now opens corporate: value proposition, founder portrait (new studio photo), facts ledger; poetic alias left the hero; pill untouched (old avatar)
+- Vision banner carries the founder's brand asset inside About; JSON stays bot-manageable; mojibake cleaned site-wide

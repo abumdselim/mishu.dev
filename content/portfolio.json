@@ -11,11 +11,11 @@
     "email": "hi@mishu.dev",
     "officeEmail": "mishu@intactic.net",
     "currently": "Founder & CTO at Intactic",
-    "focus": "Building AI-native systems â what comes after software",
+    "focus": "Building AI-native systems — what comes after software",
     "resumeUrl": "#",
     "bio": [
-      "Iâm a software engineer and entrepreneur based in Chittagong, Bangladesh. My work sits at the intersection of clean engineering and commercial thinking â I care as much about elegant architecture as I do about finding the market that makes it matter. Most of what I build today is AI-native: systems designed for what comes after software.",
-      "I am co-founder of Intactic Group, the group company behind the Intactic ventures, and founder & CTO of Intactic, which builds workflow automation for operations teams. I have also founded Chattametro, an e-commerce venture, and Shamlai, offline-first and AI-driven shop management software. Alongside building, I write engineering notes and essays â some of them live on this site."
+      "I’m a software engineer and entrepreneur based in Chittagong, Bangladesh. My work sits at the intersection of clean engineering and commercial thinking — I care as much about elegant architecture as I do about finding the market that makes it matter. Most of what I build today is AI-native: systems designed for what comes after software.",
+      "I am the founder & CTO of Intactic, a software company I started in 2026 to build AI-native workflow automation for operations teams. Before Intactic, I worked independently — designing and shipping software for clients around the world through Fiverr and Upwork. Alongside building, I write engineering notes and essays — some of them live on this site."
     ]
   },
   "socials": [
@@ -103,11 +103,11 @@
     },
     {
       "label": "Base",
-      "value": "Chittagong, Bangladesh â GMT+6"
+      "value": "Chittagong, Bangladesh — GMT+6"
     },
     {
       "label": "Trajectory",
-      "value": "AI-native systems Â· Post-SaaS products"
+      "value": "AI-native systems · Post-SaaS products"
     },
     {
       "label": "Status",
@@ -117,8 +117,8 @@
   "heroIntro": {
     "name": "Mishu",
     "aliasLines": [
-      "A Wanderer",
-      "Or a Pied Crested Cuckoo"
+      "Building AI-native systems,",
+      "what comes after software."
     ],
     "intro": {
       "before": "Hi, I am ",
@@ -134,7 +134,8 @@
       "secondary": "Get in touch",
       "secondaryHref": "/#contact",
       "scrollLabel": "Scroll"
-    }
+    },
+    "subline": "Founder & CTO at Intactic (est. 2026) — building workflow automation for operations teams. Before Intactic, I engineered software independently for global clients on Fiverr and Upwork."
   },
   "marqueeItems": [
     "typescript",
@@ -155,7 +156,7 @@
       "index": "01",
       "title": "Full-Stack Engineering",
       "oneLiner": "Products designed, built and shipped end-to-end.",
-      "detail": "From database schema and APIs to pixel-perfect, accessible interfaces â production systems with the polish of a design-led team. I own the whole slice, so decisions stay fast and coherent.",
+      "detail": "From database schema and APIs to pixel-perfect, accessible interfaces — production systems with the polish of a design-led team. I own the whole slice, so decisions stay fast and coherent.",
       "deliverables": [
         "Architecture & schema design",
         "Web applications",
@@ -173,7 +174,7 @@
       "index": "02",
       "title": "Product & Venture Building",
       "oneLiner": "Zero-to-one, then the messy middle.",
-      "detail": "Validation, MVP scoping, go-to-market and the messy middle in between â first-hand founder experience from four ventures: Intactic Group, Intactic, Chattametro and Shamlai.",
+      "detail": "Validation, MVP scoping, go-to-market and the messy middle in between — first-hand founder experience from four ventures: Intactic Group, Intactic, Chattametro and Shamlai.",
       "deliverables": [
         "MVP scoping & validation",
         "Go-to-market strategy",
@@ -191,7 +192,7 @@
       "index": "03",
       "title": "Technical Leadership",
       "oneLiner": "Teams that ship with confidence.",
-      "detail": "I set engineering culture, review architecture and keep quality high without slowing anyone down. Hiring bars, review rituals and mentoring systems â built to outlast my involvement.",
+      "detail": "I set engineering culture, review architecture and keep quality high without slowing anyone down. Hiring bars, review rituals and mentoring systems — built to outlast my involvement.",
       "deliverables": [
         "Engineering culture & rituals",
         "Architecture review",
@@ -225,7 +226,7 @@
       "company": "Intactic",
       "location": "",
       "type": "",
-      "summary": "Founded Intactic â workflow automation for operations teams.",
+      "summary": "Founded Intactic — workflow automation for operations teams.",
       "highlights": [],
       "stack": []
     },
@@ -247,7 +248,7 @@
       "company": "Shamlai",
       "location": "",
       "type": "",
-      "summary": "Founded Shamlai â offline-first, AI-driven shop management software.",
+      "summary": "Founded Shamlai — offline-first, AI-driven shop management software.",
       "highlights": [],
       "stack": []
     }
@@ -270,7 +271,7 @@
       "name": "Intactic",
       "tagline": "Workflow automation for operations teams.",
       "description": "Founded and led as CTO by Mishu — Intactic builds workflow automation that operations teams run their day on.",
-      "year": "",
+      "year": "2026",
       "hq": "",
       "role": "Founder & CTO",
       "href": "https://intactic.net",
@@ -377,8 +378,8 @@
       "title1": "Open a ",
       "title2": "",
       "title2Outline": "channel.",
-      "description": "A product to build, a venture to discuss, or a hard problem worth solving â my inbox is always open. I reply within 48 hours.",
-      "cardLabel": "Channel â Direct",
+      "description": "A product to build, a venture to discuss, or a hard problem worth solving — my inbox is always open. I reply within 48 hours.",
+      "cardLabel": "Channel — Direct",
       "onlineLabel": "Online"
     }
   }

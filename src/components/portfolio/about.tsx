@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { Plus, ArrowDown } from "lucide-react";
 import type { Service } from "@/lib/portfolio-data";
@@ -9,6 +9,7 @@ import { usePortfolio } from "@/components/live-content";
 import { SectionHeading } from "./section-heading";
 import { Reveal, EASE } from "./reveal";
 import { TechIcon, techIconTitle } from "@/components/icons/tech-icon";
+import { ArrowUpRight } from "lucide-react";
 
 /* ---------------------------- About section ------------------------ */
 
@@ -85,6 +86,9 @@ export function About() {
           </Reveal>
         </div>
 
+        {/* Vision — editorial banner with the founder's own brand asset */}
+        <VisionBanner />
+
         {/* Services — expanding dossier rows */}
         <div className="mt-24 md:mt-32">
           <Reveal>
@@ -107,6 +111,63 @@ export function About() {
         </div>
       </div>
     </section>
+  );
+}
+
+/* --------------------------- Vision banner ------------------------- */
+
+/* Editorial banner plate: the founder's own "future" brand asset framed
+   like a mounted print — mono caption strip above, quiet caption row
+   below. The image settles from a slight zoom on first view; reduced
+   motion users get it static. */
+function VisionBanner() {
+  const { profile } = usePortfolio();
+  const reduce = useReducedMotion() ?? false;
+
+  return (
+    <Reveal delay={0.1}>
+      <figure className="group mt-20 md:mt-24" aria-label="Vision">
+        <div className="relative border border-border bg-background">
+          {/* Caption strip — the vision in the founder's own words */}
+          <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+            <span className="truncate">Vision — {profile.focus}</span>
+            <span className="hidden shrink-0 sm:inline">EST. 2026</span>
+          </div>
+          <div className="overflow-hidden">
+            <motion.img
+              src="/vision-banner.jpg"
+              alt="The future starts with AI — Intactic vision"
+              width={2400}
+              height={1350}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.055 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 1.5, ease: EASE }}
+              className="pointer-events-none h-auto w-full select-none [-webkit-touch-callout:none]"
+            />
+          </div>
+          {/* Caption row */}
+          <div className="flex items-center justify-between gap-4 border-t border-border px-4 py-3">
+            <p className="text-[13px] font-medium text-foreground/80">
+              Intactic — AI-native workflow automation for operations teams.
+            </p>
+            <Link
+              href="/#ventures"
+              className="group/link inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Inside the venture
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-3.5 transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
+              />
+            </Link>
+          </div>
+        </div>
+      </figure>
+    </Reveal>
   );
 }
 

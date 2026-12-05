@@ -3,149 +3,85 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "@/components/live-content";
 import { EASE } from "./reveal";
 import { Corners } from "./corners";
 
-type HeadlineLine = { text: string; accentFrom?: number };
+/* ==================================================================
+   HERO — corporate grade
+   A quiet, confident opening: value proposition first, the founder's
+   corporate portrait second, facts as a slim ledger. The playful
+   typewriter and the magazine spec-card are gone; motion is limited
+   to staggered line reveals, a soft portrait parallax and the existing
+   cursor spotlight. All copy is JSON-driven (content/portfolio.json).
+   ================================================================== */
 
-/* Typewriter headline — ONE caret for the whole h1 (the old version rendered a
-   permanent caret per line, so two bars blinked on screen forever). Now: the
-   caret blinks at the start, types line by line — solid while typing, organic
-   per-char jitter, a small breath at word gaps, a carriage-return pause between
-   lines — keeps blinking ~2.2s after the last char, then gracefully fades away.
-   Every line always renders its caret (transparent while inactive) so line
-   boxes are reserved from the first paint — nothing below ever jumps.
-   Reduced-motion users get the full headline instantly, caret-free. */
-function TypewriterHeadline({ lines }: { lines: HeadlineLine[] }) {
-  const flat = React.useMemo(
-    () =>
-      lines.flatMap((line, li) =>
-        [...line.text].map((ch, ci) => ({
-          ch,
-          line: li,
-          accent: line.accentFrom !== undefined && ci >= line.accentFrom,
-        })),
-      ),
-    [lines],
-  );
-  const total = flat.length;
-
-  const [typed, setTyped] = React.useState(0);
-  const [phase, setPhase] = React.useState<"waiting" | "typing" | "done">("waiting");
-  const [caretGone, setCaretGone] = React.useState(false);
-
-  React.useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setTyped(total);
-      setPhase("done");
-      setCaretGone(true);
-      return;
-    }
-    let cancelled = false;
-    const timers: number[] = [];
-    const later = (fn: () => void, ms: number) => {
-      timers.push(window.setTimeout(fn, ms));
-    };
-    const typeChar = (i: number) => {
-      if (cancelled) return;
-      setTyped(i);
-      if (i >= total) {
-        setPhase("done");
-        // Blink a moment at the end, then let the caret rest (fade out).
-        later(() => {
-          if (!cancelled) setCaretGone(true);
-        }, 2200);
-        return;
-      }
-      setPhase("typing");
-      const ch = flat[i].ch;
-      const newlineNext = i + 1 < total && flat[i + 1].line !== flat[i].line;
-      const delay =
-        50 +
-        Math.random() * 40 + // organic typewriter rhythm
-        (ch === " " ? 80 : 0) + // small breath at word gaps
-        (newlineNext ? 450 : 0); // carriage-return pause between lines
-      later(() => typeChar(i + 1), delay);
-    };
-    later(() => typeChar(0), 700); // let the hero settle in first
-    return () => {
-      cancelled = true;
-      timers.forEach((id) => window.clearTimeout(id));
-    };
-  }, [flat, total]);
-
-  /* The caret lives at the next untyped char (after completion it rests on the
-     final char). Its color follows the char it types — the maroon tail too. */
-  const caret = flat[Math.min(typed, total - 1)];
-  const activeLine = caret.line;
-
+/* Staggered masked-line reveal — each line rises out of its own clip.
+   Reduced motion: fade in place, no travel. */
+function MaskedLine({
+  children,
+  delay,
+  reduce,
+  className,
+}: {
+  children: React.ReactNode;
+  delay: number;
+  reduce: boolean;
+  className?: string;
+}) {
   return (
-    <>
-      {lines.map((line, li) => {
-        const lineStart = lines.slice(0, li).reduce((n, l) => n + l.text.length, 0);
-        const typedInLine = Math.max(0, Math.min(typed - lineStart, line.text.length));
-        const accentFrom = line.accentFrom ?? line.text.length;
-        return (
-          <span key={li} className="block">
-            <span>{line.text.slice(0, Math.min(typedInLine, accentFrom))}</span>
-            {accentFrom < line.text.length ? (
-              <span className="text-maroon">
-                {line.text.slice(accentFrom, typedInLine)}
-              </span>
-            ) : null}
-            <motion.span
-              aria-hidden="true"
-              animate={
-                caretGone || li !== activeLine
-                  ? { opacity: 0 }
-                  : phase === "typing"
-                    ? { opacity: 1 }
-                    : { opacity: [1, 1, 0, 0] }
-              }
-              transition={
-                caretGone
-                  ? { duration: 0.7, ease: "easeOut" }
-                  : phase === "typing" || li !== activeLine
-                    ? { duration: 0.12 }
-                    : { duration: 1.1, repeat: Infinity, times: [0, 0.5, 0.5, 1] }
-              }
-              className={
-                "ml-[0.08em] inline-block h-[0.82em] w-[0.06em] translate-y-[0.06em] " +
-                (caret.accent ? "bg-maroon" : "bg-foreground")
-              }
-            />
-          </span>
-        );
-      })}
-    </>
+    <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
+      <motion.span
+        initial={reduce ? { opacity: 0 } : { y: "110%", opacity: 0 }}
+        animate={reduce ? { opacity: 1 } : { y: "0%", opacity: 1 }}
+        transition={{ duration: 0.9, delay, ease: EASE }}
+        className={"block will-change-transform " + (className ?? "")}
+      >
+        {children}
+      </motion.span>
+    </span>
   );
 }
 
 export function Hero() {
   const { heroIntro, heroPlate, profile } = usePortfolio();
+  const reduce = useReducedMotion() ?? false;
 
-  /* The headline sequence — line 2's tail ("Pied Crested Cuckoo") sings in
-     maroon. Computed from live content so Telegram edits flow into the hero. */
-  const headlineLines = React.useMemo<HeadlineLine[]>(
-    () => [
-      { text: heroIntro.aliasLines[0] },
-      { text: heroIntro.aliasLines[1], accentFrom: 5 },
-    ],
-    [heroIntro],
-  );
+  /* Corporate headline — JSON-driven so Telegram edits still flow in */
+  const lines = heroIntro.aliasLines;
+  const subline = heroIntro.subline;
 
+  /* Soft portrait parallax follows the cursor across the whole hero */
   const sectionRef = React.useRef<HTMLElement>(null);
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const springX = useSpring(px, { stiffness: 60, damping: 18, mass: 0.5 });
+  const springY = useSpring(py, { stiffness: 60, damping: 18, mass: 0.5 });
+  const portraitX = useTransform(springX, (v) => v * 8);
+  const portraitY = useTransform(springY, (v) => v * 6);
 
-  const onMouseMove = React.useCallback((e: React.MouseEvent) => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    el.style.setProperty("--my", `${e.clientY - rect.top}px`);
-  }, []);
+  const onMouseMove = React.useCallback(
+    (e: React.MouseEvent) => {
+      const el = sectionRef.current;
+      if (!el || reduce) return;
+      const rect = el.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      px.set(nx);
+      py.set(ny);
+      el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    },
+    [reduce, px, py],
+  );
 
   return (
     <section
@@ -165,15 +101,13 @@ export function Hero() {
       />
 
       <div className="relative z-[2] mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 pb-14 pt-28 md:px-8 md:pt-32">
-        {/* Headline block + portrait plate */}
-        <div className="grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div className="grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-12">
+          {/* Value proposition */}
           <div className="lg:col-span-7">
-            {/* Identity eyebrow — who, what, and that the door is open.
-               Anchors the poetic alias below with the professional facts. */}
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.3, ease: EASE }}
+              transition={{ duration: 0.7, delay: 0.25, ease: EASE }}
               className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-3"
             >
               <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
@@ -185,19 +119,34 @@ export function Hero() {
               </span>
             </motion.div>
 
-            {/* Hero headline — typewriter reveal, the main element */}
             <h1
-              className="font-display text-[clamp(2.6rem,6vw,4.75rem)] font-bold leading-[1.08] tracking-[-0.03em]"
-              aria-label="A Wanderer — Or a Pied Crested Cuckoo"
+              className="font-display text-[clamp(2.5rem,5.6vw,4.5rem)] font-bold leading-[1.06] tracking-[-0.03em]"
+              aria-label={lines.join(" ")}
             >
-              <TypewriterHeadline lines={headlineLines} />
+              <MaskedLine delay={0.35} reduce={reduce}>
+                {lines[0]}
+              </MaskedLine>
+              <MaskedLine delay={0.47} reduce={reduce} className="text-outline">
+                {lines[1]}
+              </MaskedLine>
             </h1>
 
+            {subline ? (
+              <motion.p
+                initial={{ opacity: 0, y: 18 }}
+                animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.75, ease: EASE }}
+                className="mt-7 max-w-xl text-[15px] leading-relaxed text-muted-foreground md:text-base"
+              >
+                {subline}
+              </motion.p>
+            ) : null}
+
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.15, ease: EASE }}
-              className="mt-10 flex flex-wrap items-center gap-4"
+              initial={{ opacity: 0, y: 18 }}
+              animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.95, ease: EASE }}
+              className="mt-9 flex flex-wrap items-center gap-4"
             >
               <motion.div whileTap={{ scale: 0.97 }}>
                 <Link
@@ -219,69 +168,64 @@ export function Hero() {
             </motion.div>
           </div>
 
-          {/* Portrait plate — magazine-style figure with the spec card
-              overlapping its foot (editorial layering, saves vertical space) */}
+          {/* Corporate portrait — clean plate, quiet facts below */}
           <motion.figure
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.55, ease: EASE }}
+            transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
             className="relative lg:col-span-5"
-            aria-label="Portrait of Mishu — The Wanderer, Chittagong"
+            aria-label="Mishu — Founder & CTO of Intactic"
           >
-            <div className="relative">
-              {/* Offset hatch plate — the figure reads as a mounted print */}
-              <div
-                aria-hidden="true"
-                className="hatch absolute -right-3 -top-3 hidden h-full w-full border border-border lg:block"
-              />
+            <motion.div
+              style={reduce ? undefined : { x: portraitX, y: portraitY }}
+              className="will-change-transform"
+            >
               <div className="relative border border-border bg-background">
                 <Corners />
-                {/* Plate header — figure label lives ABOVE the photo so the
-                    overlapping spec card never covers any text */}
+                {/* Plate caption — who, and the founding year */}
                 <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-                  <span>Fig. 01 — The Wanderer</span>
-                  <span className="hidden sm:inline">Chittagong, BD</span>
+                  <span>Mishu — Founder &amp; CTO</span>
+                  <span className="hidden sm:inline">EST. 2026</span>
                 </div>
                 <div className="overflow-hidden">
                   <Image
-                    src="/mishu-avatar.jpg"
-                    alt="Mishu — portrait"
-                    width={512}
-                    height={512}
+                    src="/mishu-hero-portrait.jpg"
+                    alt="Mishu — Founder & CTO of Intactic"
+                    width={800}
+                    height={1026}
                     priority
                     draggable={false}
                     onContextMenu={(e) => e.preventDefault()}
-                    className="pointer-events-none h-[340px] w-full select-none object-cover grayscale transition-[filter] duration-700 hover:grayscale-0 sm:h-[380px] md:h-[400px] lg:h-[430px] [-webkit-touch-callout:none]"
+                    className="pointer-events-none h-[340px] w-full select-none object-cover object-top transition-transform duration-700 ease-out hover:scale-[1.025] sm:h-[380px] md:h-[420px] lg:h-[440px] [-webkit-touch-callout:none]"
                   />
                 </div>
               </div>
-            </div>
 
-            {/* Spec plate — technical data card, layered over the photo foot */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.9, ease: EASE }}
-              className="relative z-10 ml-5 -mt-14 sm:ml-8 sm:-mt-16 lg:ml-10 lg:-mt-20"
-            >
-              <div className="relative border border-border bg-background shadow-lg">
-                <Corners />
-                <dl>
-                  {heroPlate.map((row) => (
-                    <div
-                      key={row.label}
-                      className="group flex items-baseline justify-between gap-6 border-b border-border px-5 py-3.5 transition-colors duration-300 last:border-b-0 hover:bg-muted/50"
-                    >
-                      <dt className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-                        {row.label}
-                      </dt>
-                      <dd className="text-right font-mono text-[11px] leading-relaxed text-foreground/85">
-                        {row.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
+              {/* Fact ledger — slim 2×2 strip instead of the old spec card */}
+              <motion.dl
+                initial={{ opacity: 0, y: 18 }}
+                animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.85, ease: EASE }}
+                className="relative z-10 mt-4 grid grid-cols-2 border border-border bg-background"
+              >
+                {heroPlate.map((row, i) => (
+                  <div
+                    key={row.label}
+                    className={
+                      "group px-4 py-3 transition-colors duration-300 hover:bg-muted/50 " +
+                      (i % 2 === 0 ? "border-r border-border " : "") +
+                      (i < 2 ? "border-b border-border" : "")
+                    }
+                  >
+                    <dt className="font-mono text-[9px] uppercase tracking-[0.22em] text-muted-foreground">
+                      {row.label}
+                    </dt>
+                    <dd className="mt-1 text-[12px] leading-snug text-foreground/85">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </motion.dl>
             </motion.div>
           </motion.figure>
         </div>
