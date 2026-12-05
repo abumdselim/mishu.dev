@@ -587,3 +587,22 @@ Stage Summary:
 - Menu open/close now spring-driven end to end: capsule morph, panel unfold, stagger, scrim, glyph — one coherent physics system, no tween/spring mismatch
 - New gesture: grab the pill row while the menu is open and pull down to dismiss (or flick); verified by real mouse events — drag 124px dismisses, slow 36px drag springs back and stays open, fast flick dismisses, click dead-zone keeps taps crisp
 - Rapid-toggle interruption verified (open→180ms→close→120ms→open→150ms→close lands closed, zero console errors/warnings); tsc clean for src (bot/ has pre-existing unrelated errors), eslint clean, production build passed
+
+---
+Task ID: navbar-polish-v2
+Agent: Main agent (Z.ai)
+Charter: MASTER CHARTER v2.0 (Mode C, Small/Medium — inline plan)
+Task: User asked (in Bangla) — take the header pill further: do everything needed to make it more professional and smooth
+
+Work Log:
+- Drag-from-anywhere: onShellPointerDown/onShellClickCapture moved from the identity row to the capsule shell — touch/pen can now start a dismiss drag anywhere on the open menu, including menu rows (iOS sheet rule); mouse drags still start only on the chrome so desktop text selection in the list is preserved; 6px dead-zone + click suppression unchanged
+- Scroll-vs-drag arbitration: navRef + navScrollable state measures the menu list (scrollHeight > clientHeight + 1) on open, on window resize, on the list's own box changes via ResizeObserver (fonts settling / live content swap) and after the unfold settles (400ms); when the list overflows, drags from inside it are disabled and touch-action flips back to pan-y; when it fits, the list gets [touch-action:none] so the whole surface is dismissible — first-open transient fixed by the observer
+- Focus trap (a11y): Tab / Shift+Tab inside the open dialog now cycle within the capsule (a[href], button:not([disabled])); verified — 15 synthetic Tabs keep focus inside, cycling through the close button; scrim button is no longer tabbable (tabIndex -1, aria-hidden when closed)
+- Drag text-selection lock: once a drag passes the dead-zone, body user-select is set to none and restored to its previous value on release (verified restored to "")
+- Overscroll containment: nav gets overscroll-contain so inner scrolling never chains to the locked page
+- Depth cue: pill and panel now have distinct layered shadows (PILL_SHADOW / PANEL_SHADOW consts) swapped by a single transition-[box-shadow] duration-500 under the spring morph — the panel visibly sits deeper as it opens; dark-mode variants included
+- react-hooks lint (React Compiler rules): dragY/suppressClick/dragState declarations hoisted above closeMenu; closeMenu deps now [dragY] (stable motion value)
+
+Stage Summary:
+- The open menu now behaves like a native sheet end to end: draggable from anywhere (scroll wins where the list overflows), focus-trapped for keyboard users, text-selection-safe for mouse users, and with a physical depth cue on open
+- Verification: eslint clean, tsc clean for src (bot/ pre-existing errors unrelated), production build passed; browser tests at 390x844 + 1280x800: touch drag from a nav row dismisses, mouse row drag dismisses (regression), slow 34px drag springs back and stays open with userSelect restored, 15-Tab focus trap holds, rapid toggles land closed, zero console errors/warnings

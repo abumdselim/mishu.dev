@@ -78,22 +78,16 @@ function IdentityBar({
   action,
   onNavigate,
   compactName = false,
-  onRowPointerDown,
-  onRowClickCapture,
   dragHandle,
 }: {
   action: React.ReactNode;
   onNavigate?: () => void;
   compactName?: boolean;
-  onRowPointerDown?: (e: React.PointerEvent) => void;
-  onRowClickCapture?: (e: React.MouseEvent) => void;
   dragHandle?: boolean;
 }) {
   const { profile, pillSocials } = usePortfolio();
   return (
     <div
-      onPointerDown={onRowPointerDown}
-      onClickCapture={onRowClickCapture}
       className={`flex h-12 w-full items-center justify-between md:h-16 ${
         dragHandle ? "select-none [touch-action:none]" : ""
       }`}
@@ -210,6 +204,14 @@ function IdentityBar({
 const SEGMENT_BUTTON =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 hover:bg-foreground hover:text-background md:size-12";
 
+/* Elevation tells the story: the resting pill floats lightly, the open panel
+   sits deeper. A single CSS box-shadow transition rides under the spring morph
+   — one element repainting, no per-frame JS. */
+const PILL_SHADOW =
+  "shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_-6px_rgba(0,0,0,0.12),0_20px_48px_-12px_rgba(0,0,0,0.14)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.6),0_12px_32px_-8px_rgba(0,0,0,0.55)]";
+const PANEL_SHADOW =
+  "shadow-[0_2px_6px_rgba(0,0,0,0.05),0_16px_44px_-8px_rgba(0,0,0,0.16),0_36px_88px_-16px_rgba(0,0,0,0.18)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.6),0_20px_48px_-8px_rgba(0,0,0,0.6),0_44px_96px_-16px_rgba(0,0,0,0.65)]";
+
 /* Mobile-only: tuck the name away once the user is clearly scrolling, restore
    near the top. Desktop keeps the name permanent. Hysteresis (hide >96px, show
    <32px) stops flicker around the threshold. */
@@ -268,21 +270,8 @@ export function Navbar() {
     setOpen(true);
   };
 
-  const closeMenu = React.useCallback(() => {
-    setMorph({ from: closedWRef.current });
-    setOpen(false);
-    // If a drag left the capsule displaced, glide it home while it morphs shut.
-    animate(dragY, 0, SNAP_BACK);
-  }, []);
-
-  /* ---- Drag-to-dismiss ----
-     While the menu is open, grab the pill row and pull it down like an iOS
-     sheet: the capsule and the scrim follow the finger; past the distance or
-     velocity threshold the menu dismisses and the capsule retracts into the
-     pill, otherwise it springs back. Pure pointer events (mouse, touch, pen)
-     with NO framer drag system — so no touch-action hijack, and scrolling
-     inside the menu list keeps working untouched. Interactive children keep
-     their own taps via a 6px dead-zone; a real drag suppresses the click. */
+  /* Drag state lives above closeMenu so the dismiss path can glide the
+     capsule home; see the drag-to-dismiss section below. */
   const dragY = useMotionValue(0);
   const suppressClick = React.useRef(false);
   const dragState = React.useRef<{
@@ -291,20 +280,42 @@ export function Navbar() {
     lastT: number;
     vel: number;
     moved: boolean;
+    prevUserSelect: string;
   } | null>(null);
 
-  const onRowPointerDown = (e: React.PointerEvent) => {
+  const closeMenu = React.useCallback(() => {
+    setMorph({ from: closedWRef.current });
+    setOpen(false);
+    // If a drag left the capsule displaced, glide it home while it morphs shut.
+    animate(dragY, 0, SNAP_BACK);
+  }, [dragY]); // dragY is a stable motion value
+
+  /* ---- Drag-to-dismiss ----
+     While the menu is open, grab the capsule ANYWHERE and pull it down like an
+     iOS sheet: the capsule and the scrim follow the finger; past the distance
+     or velocity threshold the menu dismisses and the capsule retracts into the
+     pill, otherwise it springs back. Pure pointer events (mouse, touch, pen)
+     with NO framer drag system — so no touch-action hijack. Where the menu
+     list actually scrolls, scrolling wins over dragging (the sheet rule);
+     everywhere else a 6px dead-zone keeps taps on links crisp and a completed
+     drag suppresses the trailing click. Mouse drags never start inside the
+     list so desktop text selection keeps working. */
+  const onShellPointerDown = (e: React.PointerEvent) => {
     if (!open || dragState.current) return;
     suppressClick.current = false;
     const target = e.target as HTMLElement;
-    if (target.closest("a,button")) return; // interactive elements keep their own taps
-    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const inNav = navRef.current?.contains(target) ?? false;
+    // Inside a scrollable menu list, scrolling wins over dragging
+    if (inNav && navScrollable) return;
+    // Mouse: keep text selection in the list; chrome drags are fine
+    if (e.pointerType === "mouse" && (e.button !== 0 || inNav)) return;
     const st = {
       startY: e.clientY,
       lastY: e.clientY,
       lastT: performance.now(),
       vel: 0,
       moved: false,
+      prevUserSelect: document.body.style.userSelect,
     };
     dragState.current = st;
 
@@ -316,7 +327,10 @@ export function Navbar() {
       st.lastT = now;
       const dy = ev.clientY - st.startY;
       if (!st.moved && Math.abs(dy) < 6) return;
-      st.moved = true;
+      if (!st.moved) {
+        st.moved = true;
+        document.body.style.userSelect = "none"; // a drag never selects text
+      }
       dragY.set(dy > 0 ? dy : dy * 0.25); // rubber-band upward
     };
     const onEnd = () => {
@@ -325,7 +339,9 @@ export function Navbar() {
       window.removeEventListener("pointercancel", onEnd);
       const s = dragState.current;
       dragState.current = null;
-      if (!s?.moved) return;
+      if (!s) return;
+      document.body.style.userSelect = s.prevUserSelect;
+      if (!s.moved) return;
       suppressClick.current = true; // a drag is not a click
       const dy = dragY.get();
       if (dy > 88 || s.vel > 650) closeMenu();
@@ -336,13 +352,39 @@ export function Navbar() {
     window.addEventListener("pointercancel", onEnd);
   };
 
-  const onRowClickCapture = (e: React.MouseEvent) => {
+  const onShellClickCapture = (e: React.MouseEvent) => {
     if (suppressClick.current) {
       e.preventDefault();
       e.stopPropagation();
       suppressClick.current = false;
     }
   };
+
+  /* Measure whether the menu list overflows: where it does, touch scrolling
+     must win over drag-to-dismiss, and touch-action on the list flips back to
+     panning. Measured on open, on resize, whenever the list's own box changes
+     (fonts settling, live content swapping in) and once after the unfold
+     settles. */
+  const navRef = React.useRef<HTMLElement>(null);
+  const [navScrollable, setNavScrollable] = React.useState(false);
+  React.useEffect(() => {
+    if (!open) return;
+    const el = navRef.current;
+    if (!el) return;
+    const measure = () => {
+      setNavScrollable(el.scrollHeight > el.clientHeight + 1);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    const t = window.setTimeout(measure, 400); // after the unfold settles
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.clearTimeout(t);
+      window.removeEventListener("resize", measure);
+    };
+  }, [open]);
 
   /* Track the resting pill width (fonts swapping can change it) */
   React.useEffect(() => {
@@ -407,7 +449,32 @@ export function Navbar() {
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeMenu();
+      if (e.key === "Escape") {
+        closeMenu();
+        return;
+      }
+      // Focus trap: while the dialog is open, Tab cycles inside the capsule
+      if (e.key === "Tab") {
+        const shell = shellRef.current;
+        if (!shell) return;
+        const focusables = Array.from(
+          shell.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        const inside = !!active && shell.contains(active);
+        if (e.shiftKey) {
+          if (active === first || !inside) {
+            e.preventDefault();
+            last.focus({ preventScroll: true });
+          }
+        } else if (active === last || !inside) {
+          e.preventDefault();
+          first.focus({ preventScroll: true });
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -456,7 +523,7 @@ export function Navbar() {
       <motion.button
         type="button"
         aria-label="Close menu"
-        tabIndex={open ? 0 : -1}
+        tabIndex={-1}
         aria-hidden={!open}
         onClick={closeMenu}
         style={{ opacity: scrimOpacity }}
@@ -490,6 +557,8 @@ export function Navbar() {
             aria-label={open ? "Site menu" : undefined}
             initial={false}
             style={{ y: dragY }}
+            onPointerDown={onShellPointerDown}
+            onClickCapture={onShellClickCapture}
             animate={{
               width: open ? panelW : morph ? morph.from : undefined,
               borderRadius: open ? 28 : 999,
@@ -506,13 +575,13 @@ export function Navbar() {
                 setMorph(null); // release width back to CSS w-fit
               }
             }}
-            className="w-fit max-w-[calc(100vw-2rem)] overflow-hidden border border-border bg-background shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_-6px_rgba(0,0,0,0.12),0_20px_48px_-12px_rgba(0,0,0,0.14)] md:max-w-[calc(100vw-3rem)] dark:border-white/60 dark:bg-background dark:shadow-[0_1px_2px_rgba(0,0,0,0.6),0_12px_32px_-8px_rgba(0,0,0,0.55)]"
+            className={`w-fit max-w-[calc(100vw-2rem)] overflow-hidden border border-border bg-background transition-[box-shadow] duration-500 md:max-w-[calc(100vw-3rem)] dark:border-white/60 dark:bg-background ${
+              open ? PANEL_SHADOW : PILL_SHADOW
+            }`}
           >
             <IdentityBar
               compactName={compactName}
               onNavigate={closeMenu}
-              onRowPointerDown={onRowPointerDown}
-              onRowClickCapture={onRowClickCapture}
               dragHandle={open}
               action={
                 <motion.button
@@ -557,8 +626,11 @@ export function Navbar() {
                   className="overflow-hidden"
                 >
                   <nav
+                    ref={navRef}
                     aria-label="Site"
-                    className="max-h-[calc(100svh-8rem)] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    className={`max-h-[calc(100svh-8rem)] overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+                      navScrollable ? "" : "[touch-action:none]"
+                    }`}
                   >
                     <div className="px-4 pt-1 md:grid md:grid-cols-[1fr_340px] md:gap-x-12 md:px-6 md:pt-2">
                       {/* Primary pages — left column */}
