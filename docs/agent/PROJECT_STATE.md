@@ -1,7 +1,7 @@
 # PROJECT STATE — mishu.dev
 
 > Living baseline for future agent sessions. Update at the end of every session (charter §19: undocumented = unfinished).
-> Last updated: 2026-12-08 (session: navbar-butter-polish)
+> Last updated: 2026-12-08 (sessions: navbar-butter-polish, hero-three-act-philosophical)
 
 ## Product
 
@@ -30,6 +30,17 @@ The morphing capsule has THREE width regimes. Do not collapse them:
 Hard-won proof (five failed strategies documented in worklog `navbar-butter-polish`): framer-motion never lets go of a width it once animated — any release left inside the same motion component re-triggers its natural-size animation and re-pins the inline width. Release MUST be a remount. Also: onExitComplete fires with the panel still in the DOM — never measure natural width there; the measure effect (guarded by openRef) runs on `[compactName, released]` instead.
 
 Motion system: springs are critically-damped (damping = 2*sqrt(stiffness)); name tuck = spring 400/40; the only fixed curve left is the scrim fade (SHEET). Focus hand-off effect depends on `[open, released]` (targets the fresh menu button post-remount).
+
+Motion system: springs are critically-damped (damping = 2*sqrt(stiffness)); name tuck = spring 400/40; the only fixed curve left is the scrim fade (SHEET). Focus hand-off effect depends on `[open, released]` (targets the fresh menu button post-remount).
+
+## THE HERO (post 2026-12-08 three-act rewrite) — read before touching
+
+Three-act identity sequence on a #020202 hero-local stage (page stays #050505). Act I: "I'm" + personas one at a time ("a bad guy" lowercase = the wink, rendered text-outline); Act II: "I'm" + mono "A SELF DECLARED" connector + flame-orange cycling titles; Act III: everything dissolves to the absolutely-centered finale "I'm the one who knocks!" — the resting state. One timeline effect drives all acts; every swap is AnimatePresence mode="wait".
+
+Rules that keep it smooth (all measured):
+- The h1 owns a measured min-height (min-h 9.5rem / md:14rem) covering the tallest act (wrapped 2-line persona on mobile, 3-line Act II on desktop); the finale centers absolutely inside that box; the subline is NEVER unmounted — in Act III it only fades to opacity 0. Ledger-row Y spread across the whole choreography: 2px at 1440 and 390 (was 77px before these rules).
+- personas/titles/finale live in portfolio.json heroIntro with build-time fallbacks (live KV payloads predate the fields — the vision-section pattern). The bot schema must pass these fields through on the next content sync, or fallback keeps build-time values by design.
+- Reduced motion runs the SAME timeline with fade-only branches (`reduce ?` in the JSX). Never early-return the timeline effect on reduce — that bug froze the hero on persona #1 forever (caught in verification, fixed).
 
 ## Known issues (from takeover Start Report, ranked)
 

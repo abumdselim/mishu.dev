@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "@/components/live-content";
 import { posts } from "@/lib/blog-posts";
@@ -10,40 +10,39 @@ import { IntacticIconMark } from "@/components/icons/intactic-mark";
 import { EASE } from "./reveal";
 
 /* ==================================================================
-   HERO — the sliding ledger
-   Full-viewport dark stage: bright white Poppins headline, flame-orange
-   CTA, and two rows of floating slides (white borders, zero radius)
-   drifting in opposite directions. The slides ARE the hero content:
-   the latest essay, the current venture, direct CTAs, Learn-with-me.
+   HERO — the three-act stage
+   Full-viewport near-black stage (#020202): a philosophical identity
+   sequence plays across three acts, then the ledger of slides below.
+   ACT I  — "I'm" + personas, one masked line at a time, with a
+            self-aware wink at the end (the lowercase "a bad guy").
+   ACT II — "A SELF DECLARED" connector + a flame-orange cycling
+            roll of titles (Developer → … → Intellectual).
+   ACT III— everything dissolves; centered, the finale:
+            "I'm the one who knocks!" — the resting state.
    Flat colors only — no gradients, no shadows, anywhere.
    ================================================================== */
 
-/* Staggered masked-line reveal — each line rises out of its own clip.
-   Reduced motion: fade in place, no travel. */
-function MaskedLine({
-  children,
-  delay,
-  reduce,
-  className,
-}: {
-  children: React.ReactNode;
-  delay: number;
-  reduce: boolean;
-  className?: string;
-}) {
-  return (
-    <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
-      <motion.span
-        initial={reduce ? { opacity: 0 } : { y: "110%", opacity: 0 }}
-        animate={reduce ? { opacity: 1 } : { y: "0%", opacity: 1 }}
-        transition={{ duration: 0.9, delay, ease: EASE }}
-        className={"block will-change-transform " + (className ?? "")}
-      >
-        {children}
-      </motion.span>
-    </span>
-  );
-}
+/* Personas/titles live in portfolio.json, but a live KV payload from the
+   bot may predate them (the vision-section pattern): fall back so the
+   sequence always plays, never renders empty. */
+const PERSONA_FALLBACK = [
+  "A Wanderer",
+  "A Pied Crested Cuckoo",
+  "A bird",
+  "A chaos lover",
+  "A good guy",
+  "a bad guy",
+];
+const TITLE_FALLBACK = [
+  "Developer",
+  "Engineer",
+  "Entrepreneur",
+  "Philosopher",
+  "Author",
+  "Artist",
+  "Intellectual",
+];
+const FINALE_FALLBACK = { before: "I'm the one who", accent: "knocks!" };
 
 /* Slide chrome — white hairline border, zero radius, flat ink surface.
    Hover flips the whole slide to white-on-black: loud, instant, flat. */
@@ -232,12 +231,62 @@ export function Hero() {
   const { heroIntro, ventures, sections } = usePortfolio();
   const reduce = useReducedMotion() ?? false;
 
-  const lines = heroIntro.aliasLines;
+  /* Live KV payloads predate the three-act fields — same fallback as the
+     vision section: the sequence always plays, never renders empty. */
+  const personas = heroIntro.personas?.length ? heroIntro.personas : PERSONA_FALLBACK;
+  const titles = heroIntro.titles?.length ? heroIntro.titles : TITLE_FALLBACK;
+  const finale = heroIntro.finale ?? FINALE_FALLBACK;
+
   const subline = heroIntro.subline;
   const latest = posts[0];
   const intactic = ventures.find((v) => v.slug === "intactic");
 
-  /* The floating dossier — row one drifts left, row two drifts right */
+  /* ---- Three-act choreography -------------------------------------
+     A single timeline drives the whole sequence; phases are derived
+     values, never independent timers. Under reduced motion every act
+     still runs (it is text, not travel) but masked lines fade instead
+     of rising, and the final act lands without scaling. */
+  const personaStep = 1.05; // seconds each persona line stays up
+  const personaDur = 0.62; // masked-rise duration
+  const actOne = 0.35; // I'm lands
+  const [act, setAct] = React.useState<1 | 2 | 3>(1);
+  const [personasIdx, setPersonasIdx] = React.useState(0);
+  const [titleIdx, setTitleIdx] = React.useState(0);
+
+  React.useEffect(() => {
+    /* The timeline runs under reduced motion too: every line then FADES
+       in place (the `reduce ?` branches in the JSX) instead of rising —
+       the text progression is content, not motion, and the finale lands
+       without scaling. */
+    const timers: number[] = [];
+    const at = (s: number, fn: () => void) =>
+      timers.push(window.setTimeout(fn, s * 1000));
+
+    // ACT I — each persona rises, holds, leaves; last one holds longer
+    personas.forEach((_, i) => {
+      at(actOne + 0.55 + i * personaStep, () => setPersonasIdx(i + 1));
+    });
+    // ACT II — begins after the last persona has held ~1.6s
+    const actTwo =
+      actOne + 0.55 + personas.length * personaStep + 0.55;
+    at(actTwo, () => setAct(2));
+    // titles cycle inside act II, ~0.95s each
+    titles.forEach((_, i) => {
+      at(actTwo + 0.9 + i * 0.95, () => setTitleIdx(i + 1));
+    });
+    // ACT III — after the titles have played ~1.6s more
+    at(actTwo + 0.9 + titles.length * 0.95 + 0.65, () => setAct(3));
+    return () => timers.forEach(clearTimeout);
+  }, [reduce, personas.length, titles.length]);
+
+  /* Derived: which persona line is visible (one at a time). Under
+     reduce, all acts are laid out but transitions are fades. */
+  const persona = personas[Math.min(personasIdx, personas.length - 1)];
+  const personaDone = personasIdx >= personas.length; // last line held
+  const title = titles[Math.min(titleIdx, titles.length - 1)];
+
+  /* ------------------------------------------------------------------
+     The floating dossier — row one drifts left, row two drifts right */
   const rowOne = React.useMemo(
     () => (
       <>
@@ -300,7 +349,9 @@ export function Hero() {
 
   return (
     <section
-      className="noise relative flex min-h-svh flex-col overflow-hidden"
+      /* Near-black stage — one notch deeper than the page background
+         (#050505) so the hero reads as its own dark room. */
+      className="noise relative flex min-h-svh flex-col overflow-hidden bg-[#020202] text-foreground"
       aria-label="Introduction"
     >
       <div className="bg-grid absolute inset-0" aria-hidden="true" />
@@ -313,7 +364,7 @@ export function Hero() {
           transition={{ duration: 0.7, delay: 0.25, ease: EASE }}
           className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-3"
         >
-          <span className="inline-flex items-center gap-2 border border-white bg-background/80 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground">
+          <span className="inline-flex items-center gap-2 border border-white/90 bg-[#020202]/80 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground">
             <span className="relative flex size-1.5" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
               <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
@@ -322,28 +373,117 @@ export function Hero() {
           </span>
         </motion.div>
 
-        <h1
-          className="font-display text-[clamp(2.75rem,6.6vw,5.5rem)] font-bold leading-[1.04] tracking-[-0.03em]"
-          aria-label={lines.join(" ")}
-        >
-          <MaskedLine delay={0.35} reduce={reduce}>
-            {lines[0]}
-          </MaskedLine>
-          <MaskedLine delay={0.47} reduce={reduce} className="text-outline">
-            {lines[1]}
-          </MaskedLine>
-        </h1>
+        {/* The three-act stage. The h1 inside owns a fixed min-height
+            (measured to cover the tallest act), so the ledger below never
+            shifts at any act transition. */}
+        <div className="flex flex-col justify-start">
+            {/* Every act renders inside the SAME fixed-height box: h1 has a
+                measured min-height that covers the tallest act (a wrapped
+                2-line persona on mobile, the 3-line Act II on desktop), so
+                no act transition ever moves the ledger below. The finale
+                centers itself absolutely inside the same box. Subline is
+                never unmounted — in Act III it just fades to opacity 0, so
+                its height is retained too. */}
+            <h1 className="relative block min-h-[9.5rem] md:min-h-[14rem] font-display text-[clamp(2.6rem,6.4vw,5.25rem)] font-bold leading-[1.05] tracking-[-0.03em]"
+            aria-label={["I'm", ...personas, "A self declared", ...titles, `${finale.before} ${finale.accent}`].join(" ")}
+          >
+            {/* ACT III — the resting state: centered finale, the only
+                absolutely-positioned child (center of the fixed box). */}
+            {act === 3 ? (
+              <motion.span
+                key="finale"
+                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.9, ease: EASE }}
+                className="absolute inset-0 flex items-center justify-center text-center"
+                style={!reduce ? { textWrap: "balance" } : undefined}
+              >
+                <span className="text-balance">
+                  {finale.before}{" "}
+                  <span className="text-flame">{finale.accent}</span>
+                </span>
+              </motion.span>
+            ) : (
+              <>
+                {/* ACT II — self-declaration: connector + cycling title. */}
+                <AnimatePresence mode="wait">
+                  {act === 2 ? (
+                    <motion.span
+                      key="act2"
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: reduce ? 0 : -10 }}
+                      transition={{ duration: 0.5, ease: EASE }}
+                      className="block"
+                    >
+                      <span className="text-outline">I&apos;m</span>
+                      <span className="mt-3 block font-mono text-[clamp(0.85rem,1.6vw,1.05rem)] font-medium uppercase tracking-[0.3em] text-foreground/70">
+                        A self declared
+                      </span>
+                      <AnimatePresence mode="wait">
+                        <motion.span
+                          key={title}
+                          initial={reduce ? { opacity: 0 } : { opacity: 0, y: "60%" }}
+                          animate={{ opacity: 1, y: "0%" }}
+                          exit={{ opacity: 0, y: reduce ? 0 : "-60%" }}
+                          transition={{ duration: 0.5, ease: EASE }}
+                          className="mt-2 block text-flame"
+                        >
+                          {title}
+                        </motion.span>
+                      </AnimatePresence>
+                    </motion.span>
+                  ) : (
+                    /* ACT I — the persona ledger: one line at a time. */
+                    <motion.span
+                      key="act1"
+                      initial={false}
+                      animate={{ opacity: 1 }}
+                      className="block"
+                    >
+                      <span className="text-outline">I&apos;m</span>
+                      <span className="mt-3 block overflow-hidden">
+                        <AnimatePresence mode="wait">
+                          <motion.span
+                            key={persona}
+                            initial={reduce ? { opacity: 0 } : { y: "110%", opacity: 0 }}
+                            animate={{ y: "0%", opacity: 1 }}
+                            exit={reduce ? { opacity: 0 } : { y: "-110%", opacity: 0 }}
+                            transition={{
+                              y: { duration: personaDur, ease: EASE },
+                              opacity: { duration: 0.3 },
+                            }}
+                            className={
+                              "block will-change-transform " +
+                              /* the lowercase entry is the wink — it earns
+                                 an outline instead of solid white */
+                              (persona === "a bad guy" ? "text-outline" : "")
+                            }
+                          >
+                            {persona}
+                          </motion.span>
+                        </AnimatePresence>
+                      </span>
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </>
+            )}
+          </h1>
 
-        {subline ? (
+          {/* Subline stays mounted in every act; in the finale it only
+              fades out — its box never collapses, so the CTA row and the
+              ledger below never shift upward. */}
           <motion.p
+            aria-hidden={act === 3}
             initial={{ opacity: 0, y: 18 }}
-            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.75, ease: EASE }}
+            animate={act === 3 ? { opacity: 0 } : reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: act === 3 ? 0 : 0.75, ease: EASE }}
             className="mt-7 max-w-2xl text-[15px] font-medium leading-relaxed text-muted-foreground md:text-base"
           >
             {subline}
           </motion.p>
-        ) : null}
+        </div>
 
         <motion.div
           initial={{ opacity: 0, y: 18 }}

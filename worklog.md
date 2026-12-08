@@ -743,3 +743,22 @@ Work Log:
 Stage Summary:
 - Deliverable: src/components/portfolio/navbar.tsx — three-regime width ownership (open: framer spring to panelW; closing: framer spring to closeTarget; rest: CSS w-fit via key-remount release), spring name tuck, clamped morph target.
 - The original interrupted-close bug is GONE at the root: no state of the navbar can pin the capsule at a stale width anymore, because rest is owned by CSS, not by an animation that might never run.
+
+---
+Task ID: hero-three-act-philosophical
+Agent: Main agent (Z.ai)
+Charter: MASTER CHARTER v2.0 (Mode C, work item 2: hero redesign)
+Task: Founder redesign of the hero: philosophical/mischievous three-act identity sequence over a darker stage.
+
+Work Log:
+- Design (locked with founder's spec): ACT I "I'm" + personas one at a time (A Wanderer, A Pied Crested Cuckoo, A bird, A chaos lover, A good guy, a bad guy — last one lowercase = the wink, rendered text-outline instead of solid); ACT II "I'm" + mono "A SELF DECLARED" connector + flame-orange cycling titles (Developer, Engineer, Entrepreneur, Philosopher, Author, Artist, Intellectual); ACT III dissolve to the centered finale "I'm the one who knocks!" (knocks! in flame) — the resting state.
+- Stage deepened: #050505 -> #020202 hero-local (verified computed style rgb(2,2,2)); status chip retuned to match.
+- Data: personas/titles/finale added to content/portfolio.json heroIntro. Live KV payloads predate these fields, so the hero falls back to build-time constants (same guarded pattern as the vision section) — the sequence can never render empty.
+- Layout stability (the "smooth" requirement, measured): act heights differ (Act I persona wraps to 2 lines on mobile = 143px, Act II = 214px desktop, finale = 88px). Fixed by one measured min-height on the h1 (min-h 9.5rem / md:14rem — covers the tallest act) + finale absolutely centered in that box + subline never unmounted (fades to opacity 0 in Act III). Result: ledger-row Y spread across the whole choreography went 77px -> 2px at both 1440 and 390 (60 samples each), no horizontal overflow.
+- Reduced-motion bug caught and fixed in verification: the timeline effect early-returned on reduce, freezing the hero on the first persona forever. Reduced motion now runs the same timeline with fade-only branches (text progression is content, not travel); verified the full sequence still reaches the finale.
+- Timeline verified end-to-end (500ms sampling, 1440): personas at t=0.5..5s, Act II 7s..13s with every title at ~0.95s, finale at t=15.5s. Exact strings match the founder's spec including the lowercase "a bad guy".
+- Gates: eslint 0 errors (2 pre-existing site-worker warnings); tsc src clean (bot/ errors pre-existing); production build OK. Browser checks: agent-browser at 1440/390, no JS errors on load, no horizontal overflow, no layout jump.
+
+Stage Summary:
+- Deliverable: hero three-act sequence (hero.tsx rewrite of the headline zone) + portfolio.json fields; the sliding ledger and bottom bar untouched.
+- KV note: when the founder next edits hero content via Telegram, the bot schema must pass personas/titles/finale through, or old-payload fallback keeps the build-time values (by design, same as vision).

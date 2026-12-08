@@ -124,6 +124,27 @@
       "Building AI-native systems,",
       "what comes after software."
     ],
+    "personas": [
+      "A Wanderer",
+      "A Pied Crested Cuckoo",
+      "A bird",
+      "A chaos lover",
+      "A good guy",
+      "a bad guy"
+    ],
+    "titles": [
+      "Developer",
+      "Engineer",
+      "Entrepreneur",
+      "Philosopher",
+      "Author",
+      "Artist",
+      "Intellectual"
+    ],
+    "finale": {
+      "before": "I'm the one who",
+      "accent": "knocks!"
+    },
     "intro": {
       "before": "Hi, I am ",
       "legal": "Abu Md Selim",
