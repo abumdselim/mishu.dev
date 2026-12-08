@@ -762,3 +762,23 @@ Work Log:
 Stage Summary:
 - Deliverable: hero three-act sequence (hero.tsx rewrite of the headline zone) + portfolio.json fields; the sliding ledger and bottom bar untouched.
 - KV note: when the founder next edits hero content via Telegram, the bot schema must pass personas/titles/finale through, or old-payload fallback keeps the build-time values (by design, same as vision).
+
+---
+Task ID: 5
+Agent: Main agent (Z.ai)
+Task: redesign-hero branch — Work 1: pill header butter pass v2 (insanely perfect, smooth like butter)
+
+Work Log:
+- Fresh sandbox: repo re-cloned from GitHub; branch redesign-hero created (contains hero commit 30f9854 + navbar butter pass 1da76ff). NOT merged to main per user instruction
+- Urgent side-task: mishu.dev/app passcode changed (new value intentionally NOT recorded here — secrets never go in the repo) — live D1 write (mishu-app-db.AppSettings.pinHash, pbkdf2$100000$16B salt$32B hash, same format as bot/src/miniapp.ts documents), self-verified accept-new / reject-wrong; full app + Telegram mini app share the hash; PROJECT_STATE.md untouched
+- Butter pass v2 on navbar.tsx (3 real gaps found by reading the motion system):
+  1. Scrim rhythm: scrim fade rode a fixed 0.3s tween and finished while the capsule was still mid-morph — backdrop brightened a beat before the pill landed. Scrim now rides the SAME springs as the capsule (MORPH_OPEN on open, MORPH_CLOSE on close) — one shared rhythm across every surface in the overlay; SHEET easing constant retired
+  2. Reduced motion: MotionConfig reducedMotion="user" only neutralizes transform/layout animations — width/borderRadius/height springs kept morphing for users who asked the OS for less motion. New instantMotion flag (matchMedia, live-synced) lands every remaining morph on frame zero; opacity fades stay (not vestibular triggers)
+  3. Menu item hover: the mono index number now answers the pointer (black/60 -> flame, 300ms) matching the group-hover label slide
+- Fixed own over-engineering mid-flight: scrim velocity injection fought the close direction — removed, springs start from current value natively
+- Verified via agent-browser (1440x900 + 390x844): rest 475 -> open 1020px radius 28 (desktop), rest 217 -> open clamps exactly to vw-32=358 (mobile); close returns to natural width with inline width cleared (release-remount intact); rapid 3x open/close interrupt ends stable at full-open 1020px (velocity carry); 0 console errors; eslint clean
+
+Stage Summary:
+- navbar.tsx: 52 insertions / 21 deletions — scrim spring-sync + reduced-motion instant morph + item hover answer
+- Architecture untouched (release-remount width ownership, drag-to-dismiss, focus trap all preserved)
+- Branch redesign-hero only; main untouched

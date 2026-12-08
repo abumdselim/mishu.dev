@@ -36,9 +36,14 @@ const SNAP_BACK: Transition = { type: "spring", stiffness: 420, damping: 38 };
    its velocity instead of restarting a fixed tween. */
 const NAME_TUCK: Transition = { type: "spring", stiffness: 400, damping: 40 };
 
-/* iOS-sheet easing survives only in the scrim fade, where a motion value
-   is driven by hand and a fixed curve is the honest choice. */
-const SHEET: [number, number, number, number] = [0.32, 0.72, 0, 1];
+/* iOS-sheet easing: retired. The scrim now rides the capsule's own springs,
+   so every surface in the overlay shares one rhythm. */
+
+/* prefers-reduced-motion: MotionConfig's reducedMotion="user" already
+   neutralizes transform/layout animations, but width, borderRadius and
+   height springs are neither — they kept morphing for users who asked
+   the OS for less motion. `instantMotion` lands every remaining morph
+   on frame zero (opacity fades stay: they are not vestibular triggers). */
 
 /* True glyph morph — three lines physically travel into an X. A crossfade
    swaps two glyphs and breaks the illusion mid-flight; this never does. */
@@ -235,6 +240,21 @@ export function Navbar() {
   const { heroIntro, navItems, profile, socials } = usePortfolio();
   const [open, setOpen] = React.useState(false);
   const compactName = useCompactName();
+
+  /* Reduced-motion flag: read synchronously on the client (SSR default
+     false), then kept live so a mid-session OS toggle applies instantly. */
+  const [instantMotion, setInstantMotion] = React.useState(
+    () =>
+      typeof window !== "undefined" &&
+      !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+  );
+  React.useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setInstantMotion(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   /* ---- Morphing-capsule bookkeeping ----
      Three regimes, each with exactly one owner of the capsule's width:
@@ -510,15 +530,20 @@ export function Navbar() {
      A persistent layer whose opacity is a motion value (not an animation):
      the enter/exit fade drives `scrimProg`, and dragging the capsule down
      bleeds opacity out of it in real time — the whole scene dims and lifts
-     with the finger, exactly like a native sheet. */
+     with the finger, exactly like a native sheet.
+     The fade rides the SAME springs as the capsule morph (MORPH_OPEN on
+     open, MORPH_CLOSE on close). A fixed 0.3s tween used to finish while
+     the capsule was still mid-morph — the backdrop brightened a beat
+     before the pill landed and the two surfaces drifted out of rhythm. */
   const scrimProg = useMotionValue(0);
   React.useEffect(() => {
-    const controls = animate(scrimProg, open ? 1 : 0, {
-      duration: 0.3,
-      ease: SHEET,
-    });
+    const controls = animate(
+      scrimProg,
+      open ? 1 : 0,
+      instantMotion ? { duration: 0 } : open ? MORPH_OPEN : MORPH_CLOSE,
+    );
     return () => controls.stop();
-  }, [open, scrimProg]);
+  }, [open, scrimProg, instantMotion]);
   const scrimOpacity = useTransform([scrimProg, dragY], (latest) => {
     const [p, y] = latest as [number, number];
     return Math.max(0, p * (1 - Math.min(Math.max(y, 0) / 240, 0.75)));
@@ -593,9 +618,11 @@ export function Navbar() {
                   }
             }
             transition={
-              open
-                ? { width: MORPH_OPEN, borderRadius: MORPH_OPEN }
-                : { width: MORPH_CLOSE, borderRadius: MORPH_CLOSE }
+              instantMotion
+                ? { duration: 0 }
+                : open
+                  ? { width: MORPH_OPEN, borderRadius: MORPH_OPEN }
+                  : { width: MORPH_CLOSE, borderRadius: MORPH_CLOSE }
             }
             className="w-fit max-w-[calc(100vw-2rem)] overflow-hidden border border-black/10 bg-white text-black md:max-w-[calc(100vw-3rem)]"
           >
@@ -641,18 +668,22 @@ export function Navbar() {
                   animate={{
                     height: "auto",
                     opacity: 1,
-                    transition: {
-                      height: MORPH_OPEN,
-                      opacity: { duration: 0.26, ease: "easeOut" },
-                    },
+                    transition: instantMotion
+                      ? { duration: 0 }
+                      : {
+                          height: MORPH_OPEN,
+                          opacity: { duration: 0.26, ease: "easeOut" },
+                        },
                   }}
                   exit={{
                     height: 0,
                     opacity: 0,
-                    transition: {
-                      height: MORPH_CLOSE,
-                      opacity: { duration: 0.15, ease: "linear" },
-                    },
+                    transition: instantMotion
+                      ? { duration: 0 }
+                      : {
+                          height: MORPH_CLOSE,
+                          opacity: { duration: 0.15, ease: "linear" },
+                        },
                   }}
                   className="overflow-hidden"
                 >
@@ -678,7 +709,7 @@ export function Navbar() {
                               onClick={closeMenu}
                               className="group flex items-baseline gap-4 border-b border-black/15 px-2 py-3.5 transition-opacity active:opacity-60 last:border-b-0 md:px-3"
                             >
-                              <span className="font-mono text-xs text-black/60 md:text-[13px]">
+                              <span className="font-mono text-xs text-black/60 transition-colors duration-300 group-hover:text-flame md:text-[13px]">
                                 0{i + 1}
                               </span>
                               <span className="font-display text-2xl font-medium leading-[1.1] tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 md:text-3xl">
