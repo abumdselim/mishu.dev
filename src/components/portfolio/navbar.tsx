@@ -31,8 +31,13 @@ const ITEM_SPRING: Transition = { type: "spring", stiffness: 380, damping: 34 };
 const TAP_SPRING: Transition = { type: "spring", stiffness: 600, damping: 32 };
 const SNAP_BACK: Transition = { type: "spring", stiffness: 420, damping: 38 };
 
-/* Legacy curve kept only where springs can't target "auto" (the name tuck)
-   and for the scrim fade. iOS-sheet easing: fast attack, silky decel. */
+/* Springs can target "auto" (the panel proves it), so the name tuck runs
+   on a critically-damped spring too — an interrupt mid-tuck now carries
+   its velocity instead of restarting a fixed tween. */
+const NAME_TUCK: Transition = { type: "spring", stiffness: 400, damping: 40 };
+
+/* iOS-sheet easing survives only in the scrim fade, where a motion value
+   is driven by hand and a fixed curve is the honest choice. */
 const SHEET: [number, number, number, number] = [0.32, 0.72, 0, 1];
 
 /* True glyph morph — three lines physically travel into an X. A crossfade
@@ -133,7 +138,7 @@ function IdentityBar({
               ? { width: 0, opacity: 0, x: -8, marginLeft: 0 }
               : { width: "auto", opacity: 1, x: 0, marginLeft: 10 }
           }
-          transition={{ duration: 0.32, ease: SHEET }}
+          transition={NAME_TUCK}
           className="overflow-hidden whitespace-nowrap pr-0.5 font-display text-base font-bold tracking-tight md:text-lg md:font-semibold"
         >
           {profile.name}
@@ -232,23 +237,38 @@ export function Navbar() {
   const compactName = useCompactName();
 
   /* ---- Morphing-capsule bookkeeping ----
-     The shell is `w-fit` at rest. Width is taken over by framer ONLY while
-     morphing/open and released again once the close animation lands — resting
-     pill is always pure CSS, animations are pure framer, and nothing ever
-     snaps. Note: nothing animates the resting pill's width any more (the old
-     scroll name-tuck did), so the capsule is perfectly still while scrolling. */
+     Three regimes, each with exactly one owner of the capsule's width:
+     1. OPENING/OPEN: framer spring, numeric target (panelW).
+     2. CLOSING: framer spring, numeric target (closeTarget = the resting
+        width measured when the menu was opened). Numeric targets on both
+        morph legs mean an interrupt mid-flight just retargets the spring —
+        velocity carries, nothing restarts.
+     3. REST (released): the animate prop carries NO width key at all and the
+        inline width has been cleared, so CSS `w-fit` owns the pill live —
+        the name tuck shrinks it instantly, fonts recompute for free. The
+        release is explicit and one-shot; the old release-to-`undefined`
+        pattern made framer start a fresh "animate to natural size" on every
+        later render and could pin the capsule at a stale width forever.
+     closeTarget comes from closedWRef, set at openMenu (the pre-open natural
+     width — the only moment it can be read, since at all other times the
+     inline width pins the element). The name tuck cannot run while the menu
+     is open (page is scroll-locked), so it cannot go stale. */
   const shellRef = React.useRef<HTMLDivElement>(null);
   const closedWRef = React.useRef(0);
   const [panelW, setPanelW] = React.useState(0);
-  const [morph, setMorph] = React.useState<{ from: number } | null>(null);
+  const [closeTarget, setCloseTarget] = React.useState(0);
+  const [released, setReleased] = React.useState(true);
 
   const openMenu = () => {
     const el = shellRef.current;
-    const from = el ? el.offsetWidth : 0;
+    const from = el ? el.offsetWidth : 0; // at rest this is the natural width
     closedWRef.current = from;
     const vw = window.innerWidth;
-    setPanelW(Math.min(vw - 32, vw >= 768 ? 1020 : 560));
-    setMorph({ from });
+    /* The capsule's own class clamps it to vw-48 on md+ (vw-32 below); the
+       animated target respects the same clamp so the spring aims at the
+       width the element can actually render — no unreachable overshoot. */
+    setPanelW(Math.min(vw - 32, vw >= 768 ? 1020 : 560, vw >= 768 ? vw - 48 : vw - 32));
+    setReleased(false);
     setOpen(true);
   };
 
@@ -266,7 +286,8 @@ export function Navbar() {
   } | null>(null);
 
   const closeMenu = React.useCallback(() => {
-    setMorph({ from: closedWRef.current });
+    setCloseTarget(closedWRef.current);
+    setReleased(false);
     setOpen(false);
     // If a drag left the capsule displaced, glide it home while it morphs shut.
     animate(dragY, 0, SNAP_BACK);
@@ -368,25 +389,31 @@ export function Navbar() {
     };
   }, [open]);
 
-  /* Track the resting pill width (fonts swapping can change it) */
+  /* closedWRef tracks the resting pill's natural width. It can only be read
+     while the capsule is at rest and CSS-owned (no inline width pinning it),
+     and its only consumer is the NEXT open/close: openMenu snapshots it as
+     the morph origin (and as the future close target), which is why it is
+     refreshed on fonts settling and viewport resize. The name tuck needs no
+     tracking: it re-runs this effect via [compactName], and while the menu
+     is open the page is scroll-locked so the tuck cannot fire mid-morph. */
+  const openRef = React.useRef(false);
   React.useEffect(() => {
-    const el = shellRef.current;
-    if (el && !open && !morph) closedWRef.current = el.offsetWidth;
-    if (document.fonts?.ready) {
-      document.fonts.ready
-        .then(() => {
-          const el2 = shellRef.current;
-          if (el2 && !open && !morph) closedWRef.current = el2.offsetWidth;
-        })
-        .catch(() => {});
-    }
-    const onResize = () => {
-      const el3 = shellRef.current;
-      if (el3 && !open && !morph) closedWRef.current = el3.offsetWidth;
+    openRef.current = open;
+  }, [open]);
+  React.useEffect(() => {
+    const measure = () => {
+      if (openRef.current) return;
+      const el = shellRef.current;
+      if (!el) return;
+      closedWRef.current = el.offsetWidth;
     };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [open, morph, compactName]);
+    measure(); // covers this effect's re-runs (mount, name tuck, post-release)
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(measure).catch(() => {});
+    }
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [compactName, released]);
 
   /* Scroll lock that freezes the page exactly where it is (iOS-safe).
      Plain body overflow:hidden lets iOS Safari reset/clamp the scroll and lets
@@ -462,7 +489,10 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, closeMenu]);
 
-  /* Focus hand-off: into the close button on open, back to the menu button on close */
+  /* Focus hand-off: into the close button on open, back to the menu button
+     on close. `released` in the deps: the closing path ends in a key
+     remount, and focusing must happen against the FRESH menu button —
+     focusing the old (about-to-unmount) node would drop focus to body. */
   const menuBtnRef = React.useRef<HTMLButtonElement>(null);
   const closeBtnRef = React.useRef<HTMLButtonElement>(null);
   const wasOpen = React.useRef(false);
@@ -470,11 +500,11 @@ export function Navbar() {
     if (open) {
       wasOpen.current = true;
       closeBtnRef.current?.focus({ preventScroll: true });
-    } else if (wasOpen.current) {
+    } else if (wasOpen.current && released) {
       wasOpen.current = false;
       menuBtnRef.current?.focus({ preventScroll: true });
     }
-  }, [open]);
+  }, [open, released]);
 
   /* ---- Scrim ----
      A persistent layer whose opacity is a motion value (not an animation):
@@ -531,8 +561,21 @@ export function Navbar() {
               Width + corner radius spring between the resting pill and the
               expanded panel; the row inside spreads (justify-between) as the
               capsule grows, and the menu unfolds from under the same row —
-              one continuous surface, nothing cross-fades, nothing jumps. */}
+              one continuous surface, nothing cross-fades, nothing jumps.
+
+              Release = remount: when a close fully settles, `released` flips
+              and the key changes — the fresh motion.div mounts with NO width
+              in its animate target and NO inline width left over, so CSS
+              w-fit owns the resting pill from its first paint. This is the
+              only way out of framer's stranglehold on the released element:
+              a released motion value would otherwise keep re-writing the
+              inline width (natural-size animation) and pin the capsule at
+              stale numbers — probe-proven across four failed strategies.
+              The remount is visually free: it happens only when the close
+              spring has landed ON the natural width, and pointer/aria/live
+              bindings are all re-declared in JSX and re-attached. */}
           <motion.div
+            key={released ? "rest" : "morph"}
             ref={shellRef}
             role={open ? "dialog" : undefined}
             aria-modal={open ? true : undefined}
@@ -541,22 +584,19 @@ export function Navbar() {
             style={{ y: dragY }}
             onPointerDown={onShellPointerDown}
             onClickCapture={onShellClickCapture}
-            animate={{
-              width: open ? panelW : morph ? morph.from : undefined,
-              borderRadius: open ? 28 : 999,
-            }}
+            animate={
+              released
+                ? { borderRadius: 999 } // no width key: CSS w-fit owns the pill
+                : {
+                    width: open ? panelW : closeTarget,
+                    borderRadius: open ? 28 : 999,
+                  }
+            }
             transition={
               open
                 ? { width: MORPH_OPEN, borderRadius: MORPH_OPEN }
                 : { width: MORPH_CLOSE, borderRadius: MORPH_CLOSE }
             }
-            onAnimationComplete={() => {
-              if (!open) {
-                const el = shellRef.current;
-                if (el) closedWRef.current = el.offsetWidth;
-                setMorph(null); // release width back to CSS w-fit
-              }
-            }}
             className="w-fit max-w-[calc(100vw-2rem)] overflow-hidden border border-black/10 bg-white text-black md:max-w-[calc(100vw-3rem)]"
           >
             <IdentityBar
@@ -582,7 +622,18 @@ export function Navbar() {
 
             {/* Menu unfolds from under the pill row — same spring as the
                 capsule so width and height land on one diagonal */}
-            <AnimatePresence initial={false}>
+            <AnimatePresence
+              initial={false}
+              onExitComplete={() => {
+                /* Last event of a close. Flip `released` → key change →
+                   clean remount with no inline width. No measurement here:
+                   at this instant the panel may still be in the DOM (proven:
+                   exitComplete can fire with panelInDom=true), so any width
+                   read now is panel-inflated. The measure effect reads the
+                   natural width on the fresh mount instead. */
+                setReleased(true);
+              }}
+            >
               {open ? (
                 <motion.div
                   key="panel"

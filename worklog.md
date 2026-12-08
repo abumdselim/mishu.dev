@@ -719,3 +719,27 @@ Notes:
 - Dependabot may open fresh bump PRs in future; same consolidated approach recommended.
 - Branch protection banner left as-is on purpose: the Telegram bot commits directly to main; require-PR would break it. Optional: ruleset blocking force-push/deletion only.
 - Bot worker itself was NOT redeployed (dependency bump does not change bot runtime bundle); next bot deploy picks the new lockfile.
+
+---
+Task ID: navbar-butter-polish
+Agent: Main agent (Z.ai)
+Charter: MASTER CHARTER v2.0 (Mode C, work item 1: pill header butter polish)
+Task: Takeover session. Full read (§3.4) done, Start Report approved by founder. Work item: polish the morphing-capsule navbar motion to "insanely smooth butter".
+
+Work Log:
+- Full-read evidence first: rAF frame sampling + a temporary /probe-test route isolated the capsule's exact animate pattern against a minimal repro. Four strategies were built, measured, and REJECTED on proof (probe + MutationObserver on the capsule's style attribute):
+  1. frozen panel width at target -> open morph JUMPED 217->356 in one frame (rAF proof); the original architecture (per-frame nav re-layout while capsule width springs = continuous reveal) was correct all along. Reverted.
+  2. release-to-`undefined` width target (original design): framer starts a fresh "animate to natural size" on EVERY later render and pins the capsule at a stale width forever (the interrupted-close bug: inline width survived as 232.453px; pill stuck wider than rest).
+  3. clearing inline width on 2nd onAnimationComplete: framer's own animation re-writes it (MutationObserver caught width mutations AFTER the manual clear).
+  4. numeric resting target via state: the measure effect re-runs on close and records the STILL-OPEN width (358) as the "resting" target, freezing the capsule open-width.
+  5. onExitComplete release: exitComplete fires with the panel STILL IN THE DOM (kids=2, panelInDom=true), so natural-width measurement there is panel-inflated (probe: 180->380->180 double-jump).
+- ROOT CAUSE (all five failures, one sentence): framer-motion never lets go of a width it once animated; any "release" that stays inside the same motion component re-triggers its natural-size animation and re-writes the inline width.
+- FIX (shipped): release = REMOUNT. `released` state flips in onExitComplete; the capsule's `key` changes ("morph" -> "rest"); the fresh motion.div mounts with NO width key in animate and NO inline width, so CSS w-fit owns the resting pill from first paint. Focus hand-off effect now depends on [open, released] so it targets the fresh menu button after remount. measure effect re-runs on [compactName, released] to record the true natural width for the next morph.
+- Kept improvements: name tuck now a critically-damped spring (was fixed 0.32s tween; interrupts carry velocity). panelW target now respects the capsule's real clamp (min(vw-32, 1020/560, vw-48/32)) so the spring never aims past an unreachable overshoot.
+- Browser verification (dev server, agent-browser, 390/768/1024/1440): mount inline=(none) natural; clean open spring 222->358 across ~28 frames; clean close 358->217 spring-settled then release-remount inline=(none); interrupted close mid-flight retargets smoothly (velocity carries); rapid toggle x4 ends perfect (inline none, natural width, menu unmounted); Esc + focus returns to "Open menu" post-remount; Tab focus trap cycles inside; reduced-motion cycles complete (instant, no stuck width); name-tuck after release shrinks pill 217->149 live (CSS-owned); desktop 1440 capsule 1020 clamped; blog route identical behavior.
+- Code gates: eslint 0 errors (2 pre-existing site-worker warnings); tsc errors are all pre-existing in bot/ (documented in Start Report; ignoreBuildErrors ships them); production build OK (all routes SSG).
+- Probe route + all instrumentation removed before delivery. No console.log left in navbar.tsx.
+
+Stage Summary:
+- Deliverable: src/components/portfolio/navbar.tsx — three-regime width ownership (open: framer spring to panelW; closing: framer spring to closeTarget; rest: CSS w-fit via key-remount release), spring name tuck, clamped morph target.
+- The original interrupted-close bug is GONE at the root: no state of the navbar can pin the capsule at a stale width anymore, because rest is owned by CSS, not by an animation that might never run.
